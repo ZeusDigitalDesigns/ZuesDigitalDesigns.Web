@@ -390,6 +390,212 @@ body {
   box-shadow: 0 0 15px rgba(19, 160, 234, 0.4);
 }
 
+/* --- Technical documentation samples --- */
+.doc-redaction-note {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin: 1.5rem 0;
+}
+
+.doc-search-group {
+  margin: 0 auto 1rem;
+  max-width: 42rem;
+  text-align: left;
+}
+
+.doc-search-label {
+  color: var(--text-main);
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.doc-search-input {
+  background-color: var(--navy-bg);
+  border: 1px solid var(--electric-blue);
+  border-radius: 4px;
+  color: var(--text-main);
+  padding: 0.75rem 1rem;
+  width: 100%;
+}
+
+.doc-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.doc-search-input:focus-visible,
+.doc-filter-button:focus-visible {
+  outline: 3px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+.doc-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin: 1.25rem 0;
+}
+
+.doc-filter-button {
+  background-color: var(--navy-surface);
+  border: 1px solid var(--electric-blue);
+  border-radius: 4px;
+  color: var(--cyan-bright);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.doc-filter-button:hover,
+.doc-filter-button.is-active {
+  background-color: var(--burnt-orange);
+  border-color: var(--burnt-orange);
+  color: #ffffff;
+}
+
+.doc-results-status {
+  color: var(--text-muted);
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.doc-card-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.doc-card {
+  background-color: var(--navy-surface);
+  border: 1px solid rgba(19, 160, 234, 0.3);
+  border-bottom: 4px solid var(--electric-blue);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.doc-card:hover {
+  border-bottom-color: var(--cyan-bright);
+  transform: translateY(-3px);
+}
+
+.doc-card[hidden] {
+  display: none;
+}
+
+.doc-card-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.doc-category-tag {
+  background-color: rgba(221, 112, 17, 0.16);
+  border: 1px solid var(--burnt-orange);
+  border-radius: 999px;
+  color: #ffc078;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  text-transform: uppercase;
+}
+
+.doc-meta {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.doc-card h3 {
+  color: var(--cyan-bright);
+  font-size: 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.doc-card-intro,
+.doc-sample-content p,
+.doc-sample-content li {
+  color: var(--text-muted);
+}
+
+.doc-card-intro {
+  min-height: 3.2rem;
+}
+
+.doc-sample-content {
+  border-top: 1px solid rgba(19, 160, 234, 0.25);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.doc-sample-content h4 {
+  color: var(--text-main);
+  font-size: 1rem;
+  margin: 0.5rem 0;
+}
+
+.doc-sample-content ol,
+.doc-sample-content ul {
+  padding-left: 1.25rem;
+}
+
+.doc-sample-content li {
+  margin-bottom: 0.4rem;
+}
+
+.doc-sample-content strong {
+  color: var(--text-main);
+}
+
+.doc-sample-content pre {
+  background-color: var(--navy-bg);
+  border: 1px solid rgba(19, 160, 234, 0.2);
+  border-radius: 4px;
+  color: var(--text-main);
+  overflow-x: auto;
+  padding: 0.75rem;
+}
+
+.doc-sample-content code {
+  color: var(--cyan-bright);
+}
+
+.doc-sample-content pre code {
+  color: var(--text-main);
+}
+
+.doc-endpoint span {
+  color: var(--matrix-green);
+  font-weight: 700;
+}
+
+.doc-disclaimer {
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.doc-empty-state {
+  background-color: var(--navy-surface);
+  border: 1px dashed var(--electric-blue);
+  border-radius: 8px;
+  color: var(--text-main);
+  margin: 1rem 0;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.doc-empty-state[hidden] {
+  display: none;
+}
+
 /*==================================
        Portfolio Modals 
 ===================================*/

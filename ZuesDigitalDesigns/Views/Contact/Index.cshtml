@@ -6,43 +6,78 @@
     SOPs, or a connected turnkey solution.
 </p>
 
-<!-- Ensure method="post" to trigger our HttpPost endpoint -->
-<form asp-controller="Contact" asp-action="SubmitQuote" method="post">
-    
-    <!-- Anti-Forgery Token (Spam Protection) -->
-    @Html.AntiForgeryToken()
-    
-    <!-- Honeypot Field (Spam Protection) -->
-    <!-- Name it something tempting to a bot like 'Website' or 'Phone2' -->
-    <input type="text" 
-           name="BotTrapWebsite" 
-           class="honey-pot-field" 
-           tabindex="-1" 
-           autocomplete="off" />
+<div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-7">
+        <!-- Ensure method="post" triggers our HttpPost endpoint. -->
+        <form asp-controller="Contact" asp-action="SubmitQuote" method="post">
+            @Html.AntiForgeryToken()
 
-    <!-- This will print out exactly why ModelState is failing -->
-    <div asp-validation-summary="All" class="text-danger fw-bold mb-3"></div>
-    
-    <!-- Standard Fields (Update these to match your model properties) -->
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Name</label>
-        <input asp-for="Name" class="form-control" required />
-    </div>
-    
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label">Email</label>
-        <input asp-for="Email" type="email" class="form-control" required />
+            <input type="text"
+                   name="BotTrapWebsite"
+                   class="honey-pot-field"
+                   tabindex="-1"
+                   autocomplete="off" />
+
+            <div asp-validation-summary="All"
+                 class="text-danger fw-bold mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" type="email" class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Message" class="form-label">
+                    Software and Documentation Needs
+                </label>
+                <textarea asp-for="Message" class="form-control" rows="5"
+                          required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-brand-orange">
+                Send Request
+            </button>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Message" class="form-label">
-            Software and Documentation Needs
-        </label>
-        <textarea asp-for="Message" class="form-control" rows="5" required>
-        </textarea>
-    </div>
+    <aside class="col-12 col-lg-5" aria-label="Project scoping assistant">
+        <h2 class="h4 text-brand-orange">Plan your project</h2>
+        <p>Answer a few questions to draft a brief for the quote form.</p>
+        <zdd-chat id="project-scoper"
+                  mode="scoper"
+                  floating="false"></zdd-chat>
+        <p id="project-brief-status" class="visually-hidden" role="status"
+           aria-live="polite"></p>
+    </aside>
+</div>
 
-    <button type="submit" class="btn btn-brand-orange">
-        Send Request
-    </button>
-    </form>
+@section Scripts {
+    <script>
+        document.getElementById("project-scoper")?.addEventListener(
+            "zdd-brief-ready",
+            (event) => {
+                const brief = event instanceof CustomEvent
+                    ? event.detail?.brief
+                    : undefined;
+                const messageBox = document.querySelector(
+                    'textarea[name="Message"]');
+
+                if (typeof brief !== "string" || !messageBox) return;
+
+                messageBox.value = brief;
+                messageBox.dispatchEvent(new Event("input", {
+                    bubbles: true
+                }));
+                messageBox.focus();
+                document.getElementById("project-brief-status")
+                    .textContent = "Project brief added to the quote form.";
+            }
+        );
+    </script>
+}

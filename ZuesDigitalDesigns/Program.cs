@@ -19,6 +19,17 @@ public class Program
         // Add services to the container.
         builder.Services.AddControllersWithViews();
         builder.Services.AddTransient<EmailService>();
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+        });
+        builder.Services.AddHttpClient("AiService", client =>
+        {
+            string baseUrl = builder.Configuration["AiService:BaseUrl"] ??
+                             "http://127.0.0.1:8000";
+            client.BaseAddress = new Uri(baseUrl);
+            client.Timeout = Timeout.InfiniteTimeSpan;
+        });
 
         // Grab the connection string from appsettings.json
         string connectionString = builder.Configuration
@@ -43,6 +54,7 @@ public class Program
         app.UseAuthorization();
 
         app.MapStaticAssets();
+        app.MapControllers();
         app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

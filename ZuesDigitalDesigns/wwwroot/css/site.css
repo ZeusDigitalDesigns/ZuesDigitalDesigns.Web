@@ -286,6 +286,17 @@ body {
   box-shadow: 0 8px 25px rgba(19, 160, 234, 0.15);
 }
 
+.service-card-link {
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.service-card-link:focus-visible {
+  outline: 3px solid var(--cyan-bright);
+  outline-offset: 4px;
+}
+
 .service-title {
   color: var(--cyan-bright);
   margin-bottom: 1rem;

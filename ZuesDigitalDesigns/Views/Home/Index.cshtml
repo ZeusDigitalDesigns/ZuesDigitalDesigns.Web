@@ -10,14 +10,16 @@
          
     <div class="container text-center z-3 position-relative">
         <h1 class="display-3 fw-bold text-white mb-4 text-uppercase">
-            Blue-Collar Work Ethic.<br />
-            <span class="text-brand-orange">High-End Web Engineering.</span>
+            Custom Software.<br />
+            <span class="text-brand-orange">
+                Built for the Real Work.
+            </span>
         </h1>
         
-        <p class="lead text-light mb-5 fs-4 mx-auto" 
+        <p class="lead text-light mb-5 fs-4 mx-auto"
            style="max-width: 800px;">
-            Forging custom web applications, relational databases, 
-            and automated systems that work as hard as you do.
+            Practical web applications, operational documentation, and SOPs—
+            designed together around the way your team works.
         </p>
         
         <div class="d-flex justify-content-center gap-4 flex-wrap">
@@ -32,6 +34,46 @@
         </div>
     </div>
 </div>
+
+<section class="container my-5 py-5 services-section">
+    <h2 class="section-title text-uppercase">
+        One Turnkey System
+    </h2>
+    <p class="lead text-light mx-auto mb-5" style="max-width: 800px;">
+        Connect digital tools with the real workflows, instructions, and
+        standards that keep your operation moving.
+    </p>
+
+    <div class="services-grid">
+        <article class="service-card">
+            <h3 class="service-title">Custom Software</h3>
+            <p>
+                Purpose-built web applications and databases shaped around
+                your business processes.
+            </p>
+        </article>
+        <a asp-controller="Home"
+           asp-action="TechnicalDocs"
+           asp-fragment="technical-documentation"
+           class="service-card service-card-link">
+            <h3 class="service-title">Operational Documentation</h3>
+            <p>
+                Clear, practical documentation that helps teams use their
+                tools and follow established workflows.
+            </p>
+        </a>
+        <a asp-controller="Home"
+           asp-action="TechnicalDocs"
+           asp-fragment="sops"
+           class="service-card service-card-link">
+            <h3 class="service-title">SOP Drafting</h3>
+            <p>
+                Straightforward procedures that capture how work gets done
+                on the shop floor.
+            </p>
+        </a>
+    </div>
+</section>
 
 <!-- THE TECH ARSENAL (Spec Plates) -->
 <div class="container my-5 py-5">

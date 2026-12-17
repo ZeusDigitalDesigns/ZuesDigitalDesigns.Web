@@ -1,6 +1,10 @@
 @model ZuesDigitalDesigns.Models.ContactInquiry
 
 <h1 class="text-brand-orange mb-4">Get a Quote</h1>
+<p class="lead mb-4">
+    Tell us whether you need custom software, operational documentation,
+    SOPs, or a connected turnkey solution.
+</p>
 
 <!-- Ensure method="post" to trigger our HttpPost endpoint -->
 <form asp-controller="Contact" asp-action="SubmitQuote" method="post">
@@ -31,7 +35,9 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="Message" class="form-label">Project Details</label>
+        <label asp-for="Message" class="form-label">
+            Software and Documentation Needs
+        </label>
         <textarea asp-for="Message" class="form-control" rows="5" required>
         </textarea>
     </div>

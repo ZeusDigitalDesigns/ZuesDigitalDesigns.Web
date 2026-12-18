@@ -1,0 +1,110 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using ZuesDigitalDesigns.Controllers;
+using ZuesDigitalDesigns.Data;
+using ZuesDigitalDesigns.Models;
+using ZuesDigitalDesigns.Services;
+
+namespace ZuesDigitalDesigns.Tests.Unit;
+
+public class ContactControllerTests
+{
+    private sealed class RecordingEmailService : EmailService
+    {
+        public List<(string Name, string Email, string Body)> Sent { get; } = [];
+
+        public RecordingEmailService()
+            : base(new ConfigurationBuilder().Build())
+        {
+        }
+
+        public override Task SendEmailAsync(string name, string emailAddress, string messageBody)
+        {
+            Sent.Add((name, emailAddress, messageBody));
+            return Task.CompletedTask;
+        }
+    }
+
+    private static ApplicationDbContext CreateContext()
+    {
+        DbContextOptions<ApplicationDbContext> options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+
+    private static ContactInquiry ValidInquiry() => new()
+    {
+        Name = "Sam Foreman",
+        BusinessName = "Summit Trades",
+        Email = "sam@summit.test",
+        Message = "We need custom quoting software."
+    };
+
+    [Fact]
+    public void IndexAndThankYou_ReturnViewResults()
+    {
+        using ApplicationDbContext context = CreateContext();
+        ContactController controller = new(context, new RecordingEmailService());
+
+        Assert.IsType<ViewResult>(controller.Index());
+        Assert.IsType<ViewResult>(controller.ThankYou());
+    }
+
+    [Fact]
+    public async Task SubmitQuote_WithHoneypotPopulated_RedirectsWithoutSavingOrEmailing()
+    {
+        using ApplicationDbContext context = CreateContext();
+        RecordingEmailService emailService = new();
+        ContactController controller = new(context, emailService);
+
+        IActionResult result = await controller.SubmitQuote(ValidInquiry(), "https://spam.bot");
+
+        RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("ThankYou", redirect.ActionName);
+        Assert.Empty(context.ContactInquiries);
+        Assert.Empty(emailService.Sent);
+    }
+
+    [Fact]
+    public async Task SubmitQuote_WithInvalidModelState_ReturnsIndexViewWithoutSavingOrEmailing()
+    {
+        using ApplicationDbContext context = CreateContext();
+        RecordingEmailService emailService = new();
+        ContactController controller = new(context, emailService);
+        ContactInquiry inquiry = ValidInquiry();
+        controller.ModelState.AddModelError(nameof(ContactInquiry.Email), "Invalid email");
+
+        IActionResult result = await controller.SubmitQuote(inquiry, null);
+
+        ViewResult view = Assert.IsType<ViewResult>(result);
+        Assert.Equal("Index", view.ViewName);
+        Assert.Same(inquiry, view.Model);
+        Assert.Empty(context.ContactInquiries);
+        Assert.Empty(emailService.Sent);
+    }
+
+    [Fact]
+    public async Task SubmitQuote_WithValidInquiry_SavesInquiryEmailsAndRedirectsToThankYou()
+    {
+        using ApplicationDbContext context = CreateContext();
+        RecordingEmailService emailService = new();
+        ContactController controller = new(context, emailService);
+        ContactInquiry inquiry = ValidInquiry();
+
+        IActionResult result = await controller.SubmitQuote(inquiry, null);
+
+        RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("ThankYou", redirect.ActionName);
+
+        ContactInquiry saved = Assert.Single(context.ContactInquiries);
+        Assert.Equal("Sam Foreman", saved.Name);
+        Assert.Equal("sam@summit.test", saved.Email);
+
+        (string name, string email, string body) = Assert.Single(emailService.Sent);
+        Assert.Equal("Sam Foreman", name);
+        Assert.Equal("sam@summit.test", email);
+        Assert.Equal("We need custom quoting software.", body);
+    }
+}

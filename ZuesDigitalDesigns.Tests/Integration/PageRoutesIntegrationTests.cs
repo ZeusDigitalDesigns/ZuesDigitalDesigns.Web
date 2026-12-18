@@ -69,4 +69,24 @@ public class PageRoutesIntegrationTests
             Assert.Equal("image/png", imageResponse.Content.Headers.ContentType?.MediaType);
         }
     }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Home/About")]
+    [InlineData("/Contact")]
+    [InlineData("/Portfolio")]
+    [InlineData("/Home/TechnicalDocs")]
+    public async Task Pages_RenderGitHubAndFacebookSocialLinksWithSafeExternalAttributes(string route)
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync(route);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("https://github.com/zkimball85", html);
+        Assert.Contains("https://www.facebook.com/profile.php?id=61585670681699", html);
+        Assert.Contains("rel=\"noopener noreferrer\"", html);
+    }
 }

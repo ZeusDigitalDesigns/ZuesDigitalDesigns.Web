@@ -9,11 +9,16 @@ public class ContactController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly EmailService _emailService;
+    private readonly ILogger<ContactController> _logger;
 
-    public ContactController(ApplicationDbContext context,  EmailService emailService)
+    public ContactController(
+        ApplicationDbContext context,
+        EmailService emailService,
+        ILogger<ContactController> logger)
     {
         _context = context;
         _emailService = emailService;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -44,11 +49,21 @@ public class ContactController : Controller
             _context.ContactInquiries.Add(inquiry);
             await _context.SaveChangesAsync();
 
-            await _emailService.SendEmailAsync(
-                inquiry.Name, 
-                inquiry.Email, 
-                inquiry.Message);
-            
+            try
+            {
+                await _emailService.SendEmailAsync(
+                    inquiry.Name,
+                    inquiry.Email,
+                    inquiry.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Saved contact inquiry {InquiryId} to database, but notification email delivery failed.",
+                    inquiry.Id);
+            }
+
             // Redirect actual users to the new page
             return RedirectToAction("ThankYou");
         }

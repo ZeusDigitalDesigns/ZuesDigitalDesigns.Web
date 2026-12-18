@@ -89,4 +89,35 @@ public class ContactFormIntegrationTests
         Assert.Empty(factory.GetStoredInquiries());
         Assert.Empty(factory.EmailService.Sent);
     }
+
+    [Fact]
+    public async Task SubmitQuote_WhenEmailDeliveryFails_StillPersistsInquiryAndRedirectsToThankYou()
+    {
+        using TestWebApplicationFactory factory = new();
+        factory.EmailService.ExceptionToThrow = new InvalidOperationException("SMTP misconfigured");
+        using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = true
+        });
+        string token = await factory.GetFormAntiforgeryTokenAsync(client);
+
+        using FormUrlEncodedContent form = new(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["Name"] = "Taylor Shop",
+            ["BusinessName"] = "Taylor HVAC",
+            ["Email"] = "taylor@shop.test",
+            ["Message"] = "Need a quoting system and dispatch SOPs."
+        });
+
+        using HttpResponseMessage response = await client.PostAsync("/Contact/SubmitQuote", form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Contact/ThankYou", response.Headers.Location?.OriginalString);
+
+        var inquiry = Assert.Single(factory.GetStoredInquiries());
+        Assert.Equal("Taylor Shop", inquiry.Name);
+        Assert.Empty(factory.EmailService.Sent);
+    }
 }

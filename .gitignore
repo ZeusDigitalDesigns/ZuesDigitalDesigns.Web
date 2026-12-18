@@ -7,9 +7,6 @@
 .env
 
 # Local chatbot development environments and generated caches
-ai-service/.venv/
-ai-service/__pycache__/
-ai-service/tests/__pycache__/
 chatbot-ui/node_modules/
 chatbot-ui/.svelte-kit/
 

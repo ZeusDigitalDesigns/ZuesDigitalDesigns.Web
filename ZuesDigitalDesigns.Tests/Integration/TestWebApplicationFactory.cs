@@ -98,6 +98,7 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
     public sealed class FakeEmailService : EmailService
     {
         public List<(string Name, string Email, string Body)> Sent { get; } = [];
+        public Exception? ExceptionToThrow { get; set; }
 
         public FakeEmailService()
             : base(new ConfigurationBuilder().Build())
@@ -106,6 +107,11 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
 
         public override Task SendEmailAsync(string name, string emailAddress, string messageBody)
         {
+            if (ExceptionToThrow is not null)
+            {
+                throw ExceptionToThrow;
+            }
+
             Sent.Add((name, emailAddress, messageBody));
             return Task.CompletedTask;
         }

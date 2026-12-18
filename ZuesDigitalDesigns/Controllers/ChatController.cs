@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using ZuesDigitalDesigns.Services;
 
 namespace ZuesDigitalDesigns.Controllers;
 
@@ -9,61 +11,168 @@ namespace ZuesDigitalDesigns.Controllers;
 [Route("api/chat")]
 public sealed class ChatController(
     IHttpClientFactory httpClientFactory,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ChatPromptService promptService,
+    ILogger<ChatController> logger) : ControllerBase
 {
+    private const string DefaultModel = "gemini-2.5-flash-lite";
+    private const int DefaultMaxOutputTokens = 600;
+    private const string BusyErrorMessage = "Chat is busy right now — try again in a minute.";
+
     private static readonly JsonSerializerOptions JsonOptions =
         new(JsonSerializerDefaults.Web);
 
     [HttpPost("stream")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ChatStream")]
     [RequestSizeLimit(64 * 1024)]
     public async Task Stream(
         [FromBody] ChatRequest request,
         CancellationToken cancellationToken)
     {
-        string? internalKey = configuration["AiService:InternalKey"];
-        if (string.IsNullOrWhiteSpace(internalKey))
+        if (request.Messages.Any(turn => string.IsNullOrWhiteSpace(turn.Content)) ||
+            !string.Equals(request.Messages[^1].Role, "user", StringComparison.Ordinal))
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+
+        string? apiKey = configuration["Gemini:ApiKey"];
+        if (string.IsNullOrWhiteSpace(apiKey))
         {
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             return;
         }
 
-        HttpClient client = httpClientFactory.CreateClient("AiService");
-        string payload = JsonSerializer.Serialize(request, JsonOptions);
-        using HttpRequestMessage upstream = new(HttpMethod.Post, "chat")
+        string model = configuration["Gemini:Model"] ?? DefaultModel;
+        int maxOutputTokens = configuration.GetValue<int?>("Gemini:MaxOutputTokens") ?? DefaultMaxOutputTokens;
+        string systemPrompt = promptService.BuildSystemPrompt(request.Mode);
+
+        object geminiPayload = new
         {
-            Content = new StringContent(payload, Encoding.UTF8, "application/json")
+            systemInstruction = new
+            {
+                parts = new[] { new { text = systemPrompt } }
+            },
+            contents = request.Messages.Select(turn => new
+            {
+                role = string.Equals(turn.Role, "assistant", StringComparison.Ordinal) ? "model" : "user",
+                parts = new[] { new { text = turn.Content } }
+            }),
+            generationConfig = new
+            {
+                maxOutputTokens
+            }
         };
-        upstream.Headers.TryAddWithoutValidation("X-Internal-Key", internalKey);
 
-        using HttpResponseMessage response = await client.SendAsync(
-            upstream,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken);
+        StartSseResponse();
 
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            Response.StatusCode = StatusCodes.Status502BadGateway;
-            return;
-        }
+            HttpClient client = httpClientFactory.CreateClient("Gemini");
+            string requestUri = $"models/{Uri.EscapeDataString(model)}:streamGenerateContent?alt=sse";
+            using HttpRequestMessage upstream = new(HttpMethod.Post, requestUri)
+            {
+                Content = new StringContent(
+                    JsonSerializer.Serialize(geminiPayload, JsonOptions),
+                    Encoding.UTF8,
+                    "application/json")
+            };
+            upstream.Headers.TryAddWithoutValidation("x-goog-api-key", apiKey);
 
+            using HttpResponseMessage response = await client.SendAsync(
+                upstream,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning(
+                    "Gemini streaming request failed with HTTP {StatusCode}.",
+                    (int)response.StatusCode);
+                await WriteSseEventAsync(new { error = BusyErrorMessage }, CancellationToken.None);
+                return;
+            }
+
+            await using Stream body = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using StreamReader reader = new(body, Encoding.UTF8);
+
+            while (await reader.ReadLineAsync(cancellationToken) is { } line)
+            {
+                if (!line.StartsWith("data:", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string data = line[5..].Trim();
+                if (string.IsNullOrEmpty(data) || string.Equals(data, "[DONE]", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                foreach (string token in ExtractGeminiTokens(data))
+                {
+                    await WriteSseEventAsync(new { token }, cancellationToken);
+                }
+            }
+
+            await WriteSseEventAsync(new { done = true }, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Client disconnected; terminate stream silently.
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException)
+        {
+            logger.LogWarning(ex, "Gemini streaming call failed.");
+            await WriteSseEventAsync(new { error = BusyErrorMessage }, CancellationToken.None);
+        }
+    }
+
+    private void StartSseResponse()
+    {
         Response.StatusCode = StatusCodes.Status200OK;
         Response.ContentType = "text/event-stream";
         Response.Headers.CacheControl = "no-cache, no-transform";
         Response.Headers["X-Accel-Buffering"] = "no";
+    }
 
-        await using Stream body = await response.Content.ReadAsStreamAsync(
-            cancellationToken);
-        byte[] buffer = new byte[4096];
-        int bytesRead;
-        while ((bytesRead = await body.ReadAsync(
-                   buffer,
-                   cancellationToken)) > 0)
+    private async Task WriteSseEventAsync(object payload, CancellationToken cancellationToken)
+    {
+        string sseLine = $"data: {JsonSerializer.Serialize(payload, JsonOptions)}\n\n";
+        await Response.WriteAsync(sseLine, Encoding.UTF8, cancellationToken);
+        await Response.Body.FlushAsync(cancellationToken);
+    }
+
+    private static IEnumerable<string> ExtractGeminiTokens(string json)
+    {
+        using JsonDocument doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("candidates", out JsonElement candidates) ||
+            candidates.ValueKind != JsonValueKind.Array ||
+            candidates.GetArrayLength() == 0)
         {
-            await Response.Body.WriteAsync(
-                buffer.AsMemory(0, bytesRead),
-                cancellationToken);
-            await Response.Body.FlushAsync(cancellationToken);
+            yield break;
+        }
+
+        JsonElement firstCandidate = candidates[0];
+        if (!firstCandidate.TryGetProperty("content", out JsonElement content) ||
+            !content.TryGetProperty("parts", out JsonElement parts) ||
+            parts.ValueKind != JsonValueKind.Array)
+        {
+            yield break;
+        }
+
+        foreach (JsonElement part in parts.EnumerateArray())
+        {
+            if (part.TryGetProperty("text", out JsonElement textElement) &&
+                textElement.ValueKind == JsonValueKind.String)
+            {
+                string? token = textElement.GetString();
+                if (!string.IsNullOrEmpty(token))
+                {
+                    yield return token;
+                }
+            }
         }
     }
 

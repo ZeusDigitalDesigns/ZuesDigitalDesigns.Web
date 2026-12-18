@@ -68,6 +68,9 @@
         },
         body: JSON.stringify({ mode, messages: history })
       });
+      if (response.status === 429) {
+        throw new Error("Too many requests — please wait a minute and try again.");
+      }
       if (!response.ok || !response.body) {
         throw new Error("chat request failed");
       }
@@ -86,7 +89,7 @@
         if (!data) return;
 
         const eventData = JSON.parse(data) as StreamEvent;
-        if (eventData.error) throw new Error("chat stream failed");
+        if (eventData.error) throw new Error(eventData.error);
         if (eventData.token) {
           messages[replyIndex].content += eventData.token;
         }
@@ -122,8 +125,15 @@
           })
         );
       }
-    } catch {
+    } catch (err) {
+      const custom =
+        err instanceof Error &&
+        (err.message.startsWith("Chat is busy") ||
+          err.message.startsWith("Too many requests"))
+          ? err.message
+          : null;
       messages[replyIndex].content =
+        custom ??
         "Chat is temporarily unavailable. Please try again or use the Contact form.";
     } finally {
       loading = false;
@@ -206,6 +216,9 @@
           {loading ? "…" : "Send"}
         </button>
       </form>
+      <p class="notice">
+        Public AI assistant — avoid sharing passwords, API keys, or confidential data.
+      </p>
     </section>
   {/if}
 </div>
@@ -350,6 +363,15 @@
   .send:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+  }
+
+  .notice {
+    background: var(--navy-bg, #0b131c);
+    color: #9eb3c8;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0 0.75rem 0.6rem;
   }
 
   .visually-hidden {

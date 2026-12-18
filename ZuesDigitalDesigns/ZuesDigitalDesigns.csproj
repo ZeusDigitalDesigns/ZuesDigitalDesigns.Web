@@ -18,6 +18,12 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Content Include="Knowledge\**\*.md">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
+    <ItemGroup>
       <InternalsVisibleTo Include="ZuesDigitalDesigns.Tests" />
     </ItemGroup>
 

@@ -1,3 +1,6 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ZuesDigitalDesigns.Data;
 using ZuesDigitalDesigns.Services;
@@ -15,20 +18,53 @@ public class Program
     public static void Main(string[] args)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-        
+
         // Add services to the container.
         builder.Services.AddControllersWithViews();
         builder.Services.AddTransient<EmailService>();
+        builder.Services.AddSingleton<ChatPromptService>();
         builder.Services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-CSRF-TOKEN";
         });
-        builder.Services.AddHttpClient("AiService", client =>
+
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
-            string baseUrl = builder.Configuration["AiService:BaseUrl"] ??
-                             "http://127.0.0.1:8000";
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy("ChatStream", httpContext =>
+            {
+                string clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                int permitLimit = builder.Configuration.GetValue<int?>("RateLimiting:ChatPerMinute") ?? 12;
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: clientIp,
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = permitLimit,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    });
+            });
+        });
+
+        builder.Services.AddHttpClient("Gemini", client =>
+        {
+            string baseUrl = builder.Configuration["Gemini:BaseUrl"] ??
+                             "https://generativelanguage.googleapis.com/v1beta/";
+            if (!baseUrl.EndsWith('/'))
+            {
+                baseUrl += "/";
+            }
             client.BaseAddress = new Uri(baseUrl);
-            client.Timeout = Timeout.InfiniteTimeSpan;
+            client.Timeout = TimeSpan.FromSeconds(45);
         });
 
         // Grab the connection string from appsettings.json
@@ -36,10 +72,12 @@ public class Program
                                       .GetConnectionString("DefaultConnection") ??
                                   throw new InvalidOperationException("Connection string not found");
 
-        builder.Services.AddDbContext<ApplicationDbContext>(options => 
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString));
 
         WebApplication app = builder.Build();
+
+        app.UseForwardedHeaders();
 
         // Configure the HTTP request pipeline.
         if (!app.Environment.IsDevelopment())
@@ -50,6 +88,7 @@ public class Program
 
         app.UseHttpsRedirection();
         app.UseRouting();
+        app.UseRateLimiter();
 
         app.UseAuthorization();
 

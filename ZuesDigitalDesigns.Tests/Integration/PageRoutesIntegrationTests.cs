@@ -89,4 +89,55 @@ public class PageRoutesIntegrationTests
         Assert.Contains("https://www.facebook.com/profile.php?id=61585670681699", html);
         Assert.Contains("rel=\"noopener noreferrer\"", html);
     }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Home/About")]
+    [InlineData("/Home/TechnicalDocs")]
+    [InlineData("/Portfolio")]
+    public async Task Layout_WhenChatDisabled_OmitsFloatingChatWidgetAndScriptButKeepsBootstrap(string route)
+    {
+        using TestWebApplicationFactory factory = new() { EnableChat = false };
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync(route);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<zdd-chat", html);
+        Assert.DoesNotContain("zdd-chat.js", html);
+        Assert.Contains("bootstrap.bundle.min.js", html);
+    }
+
+    [Fact]
+    public async Task Layout_InProductionWithoutOverrides_DefaultsChatWidgetToDisabled()
+    {
+        using TestWebApplicationFactory factory = new() { EnvironmentName = "Production" };
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<zdd-chat", html);
+        Assert.DoesNotContain("zdd-chat.js", html);
+        Assert.Contains("bootstrap.bundle.min.js", html);
+    }
+
+    [Fact]
+    public async Task Layout_WhenChatEnabled_RendersFloatingChatWidgetAndScript()
+    {
+        using TestWebApplicationFactory factory = new() { EnableChat = true };
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<zdd-chat", html);
+        Assert.Contains("mode=\"docs\"", html);
+        Assert.Contains("floating=\"true\"", html);
+        Assert.Contains("zdd-chat.js", html);
+        Assert.Contains("bootstrap.bundle.min.js", html);
+    }
 }

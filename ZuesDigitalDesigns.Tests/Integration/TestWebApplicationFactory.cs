@@ -19,10 +19,12 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
     public FakeEmailService EmailService { get; } = new();
     public StubHttpMessageHandler AiServiceHandler { get; } = new();
     public string? AiServiceInternalKey { get; set; } = "test-internal-key";
+    public string EnvironmentName { get; set; } = "Development";
+    public bool? EnableChat { get; set; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
 
         builder.ConfigureAppConfiguration((_, configBuilder) =>
         {
@@ -32,6 +34,10 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
                 ["AiService:BaseUrl"] = "http://ai-service.test/",
                 ["AiService:InternalKey"] = AiServiceInternalKey
             };
+            if (EnableChat.HasValue)
+            {
+                overrides["Features:EnableChat"] = EnableChat.Value.ToString();
+            }
             configBuilder.AddInMemoryCollection(overrides);
         });
 

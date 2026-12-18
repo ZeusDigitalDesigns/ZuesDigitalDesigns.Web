@@ -68,37 +68,32 @@
                     
                     <!-- DYNAMIC PROJECT CAROUSEL -->
                     <!-- Binds directly to the project ID so controls don't overlap -->
+                    @{
+                        IReadOnlyList<(string Src, string Alt)> slides = GetCarouselSlides(project);
+                    }
                     <div id="carousel-@project.Id" class="carousel slide mb-4 shadow-sm rounded overflow-hidden" data-bs-ride="carousel">
                         
                         <div class="carousel-indicators">
-                            <button type="button" data-bs-target="#carousel-@project.Id" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                            <button type="button" data-bs-target="#carousel-@project.Id" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                            <button type="button" data-bs-target="#carousel-@project.Id" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                            @for (int i = 0; i < slides.Count; i++)
+                            {
+                                <button type="button"
+                                        data-bs-target="#carousel-@project.Id"
+                                        data-bs-slide-to="@i"
+                                        class="@(i == 0 ? "active" : null)"
+                                        aria-current="@(i == 0 ? "true" : null)"
+                                        aria-label="Slide @(i + 1)"></button>
+                            }
                         </div>
 
                         <div class="carousel-inner">
-                            <!-- Slide 1: Primary Database Image -->
-                            <div class="carousel-item active">
-                                <img src="@(string.IsNullOrEmpty(project.ImagePath) ? 
-                                            "https://placehold.co/800x500/1a252c/f4f7f6?text=Main+Dashboard" : 
-                                            project.ImagePath)" 
-                                     class="d-block w-100" 
-                                     alt="@project.Title Main View">
-                            </div>
-                            
-                            <!-- Slide 2: Feature View (Placeholder or Hardcoded) -->
-                            <div class="carousel-item">
-                                <img src="https://placehold.co/800x500/1a252c/f4f7f6?text=Feature+Detail+1" 
-                                     class="d-block w-100" 
-                                     alt="Feature View 1">
-                            </div>
-                            
-                            <!-- Slide 3: Secondary Feature (Placeholder or Hardcoded) -->
-                            <div class="carousel-item">
-                                <img src="https://placehold.co/800x500/1a252c/f4f7f6?text=Feature+Detail+2" 
-                                     class="d-block w-100" 
-                                     alt="Feature View 2">
-                            </div>
+                            @for (int i = 0; i < slides.Count; i++)
+                            {
+                                <div class="carousel-item @(i == 0 ? "active" : null)">
+                                    <img src="@slides[i].Src"
+                                         class="d-block w-100"
+                                         alt="@slides[i].Alt">
+                                </div>
+                            }
                         </div>
 
                         <button class="carousel-control-prev" type="button" data-bs-target="#carousel-@project.Id" data-bs-slide="prev">
@@ -160,4 +155,50 @@
             </div>
         </div>
     </div>
+}
+
+@functions {
+    private static readonly IReadOnlyDictionary<string, (string Src, string Alt)[]> AdditionalSlidesByTitle =
+        new Dictionary<string, (string Src, string Alt)[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["QRForge"] =
+            [
+                ("/images/portfolio/QRForge-1.png", "QRForge URL input and generator window"),
+                ("/images/portfolio/QRForge-2.png", "QRForge generated QR code output")
+            ],
+            ["Nexus Sports Center"] =
+            [
+                ("/images/portfolio/nexus-sports-1.png", "Nexus Sports Center indoor athletic field placeholder"),
+                ("/images/portfolio/nexus-sports-2.png", "Nexus Sports Center indoor court complex placeholder")
+            ],
+            ["Dance Studio Management"] =
+            [
+                ("/images/portfolio/edsbanner.png", "Eatonville Dance Studio welcome banner"),
+                ("/images/portfolio/edslandingpage.png", "Eatonville Dance Studio portal landing page")
+            ]
+        };
+
+    private static IReadOnlyList<(string Src, string Alt)> GetCarouselSlides(Project project)
+    {
+        string primarySrc = string.IsNullOrEmpty(project.ImagePath)
+            ? "https://placehold.co/800x500/1a252c/f4f7f6?text=Main+Dashboard"
+            : project.ImagePath;
+
+        List<(string Src, string Alt)> slides =
+        [
+            (primarySrc, $"{project.Title} Main View")
+        ];
+
+        if (AdditionalSlidesByTitle.TryGetValue(project.Title, out (string Src, string Alt)[]? extraSlides))
+        {
+            slides.AddRange(extraSlides);
+        }
+        else
+        {
+            slides.Add(("https://placehold.co/800x500/1a252c/f4f7f6?text=Feature+Detail+1", "Feature View 1"));
+            slides.Add(("https://placehold.co/800x500/1a252c/f4f7f6?text=Feature+Detail+2", "Feature View 2"));
+        }
+
+        return slides;
+    }
 }

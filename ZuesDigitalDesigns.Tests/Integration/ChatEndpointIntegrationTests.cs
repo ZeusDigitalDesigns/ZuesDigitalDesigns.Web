@@ -41,6 +41,23 @@ public class ChatEndpointIntegrationTests
     }
 
     [Fact]
+    public async Task Stream_WhenChatFeatureDisabled_ReturnsNotFoundWithoutCallingGemini()
+    {
+        using TestWebApplicationFactory factory = new()
+        {
+            EnableChat = false,
+            GeminiApiKey = "secret-gemini-key"
+        };
+        using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        string token = await factory.GetAntiforgeryTokenAsync(client);
+
+        using HttpResponseMessage response = await client.SendAsync(CreatePost(ValidPayload, token));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Null(factory.GeminiHandler.LastRequest);
+    }
+
+    [Fact]
     public async Task Stream_WhenGeminiApiKeyMissing_ReturnsServiceUnavailable()
     {
         using TestWebApplicationFactory factory = new() { GeminiApiKey = string.Empty };

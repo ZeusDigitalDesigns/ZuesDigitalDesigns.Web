@@ -30,6 +30,12 @@ public sealed class ChatController(
         [FromBody] ChatRequest request,
         CancellationToken cancellationToken)
     {
+        if (!configuration.GetValue<bool>("Features:EnableChat"))
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
         if (request.Messages.Any(turn => string.IsNullOrWhiteSpace(turn.Content)) ||
             !string.Equals(request.Messages[^1].Role, "user", StringComparison.Ordinal))
         {

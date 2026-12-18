@@ -95,6 +95,7 @@ public class PageRoutesIntegrationTests
     [InlineData("/Home/About")]
     [InlineData("/Home/TechnicalDocs")]
     [InlineData("/Portfolio")]
+    [InlineData("/Contact")]
     public async Task Layout_WhenChatDisabled_OmitsFloatingChatWidgetAndScriptButKeepsBootstrap(string route)
     {
         using TestWebApplicationFactory factory = new() { EnableChat = false };
@@ -139,5 +140,20 @@ public class PageRoutesIntegrationTests
         Assert.Contains("floating=\"true\"", html);
         Assert.Contains("zdd-chat.js", html);
         Assert.Contains("bootstrap.bundle.min.js", html);
+    }
+
+    [Fact]
+    public async Task Contact_WhenChatEnabled_RendersScoperChatWidget()
+    {
+        using TestWebApplicationFactory factory = new() { EnableChat = true };
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/Contact");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"project-scoper\"", html);
+        Assert.Contains("mode=\"scoper\"", html);
+        Assert.Contains("zdd-chat.js", html);
     }
 }

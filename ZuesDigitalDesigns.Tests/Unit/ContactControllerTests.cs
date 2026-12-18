@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using ZuesDigitalDesigns.Controllers;
 using ZuesDigitalDesigns.Data;
 using ZuesDigitalDesigns.Models;
@@ -13,6 +14,7 @@ public class ContactControllerTests
     private sealed class RecordingEmailService : EmailService
     {
         public List<(string Name, string Email, string Body)> Sent { get; } = [];
+        public Exception? ExceptionToThrow { get; init; }
 
         public RecordingEmailService()
             : base(new ConfigurationBuilder().Build())
@@ -21,6 +23,11 @@ public class ContactControllerTests
 
         public override Task SendEmailAsync(string name, string emailAddress, string messageBody)
         {
+            if (ExceptionToThrow is not null)
+            {
+                throw ExceptionToThrow;
+            }
+
             Sent.Add((name, emailAddress, messageBody));
             return Task.CompletedTask;
         }
@@ -46,7 +53,7 @@ public class ContactControllerTests
     public void IndexAndThankYou_ReturnViewResults()
     {
         using ApplicationDbContext context = CreateContext();
-        ContactController controller = new(context, new RecordingEmailService());
+        ContactController controller = new(context, new RecordingEmailService(), NullLogger<ContactController>.Instance);
 
         Assert.IsType<ViewResult>(controller.Index());
         Assert.IsType<ViewResult>(controller.ThankYou());
@@ -57,7 +64,7 @@ public class ContactControllerTests
     {
         using ApplicationDbContext context = CreateContext();
         RecordingEmailService emailService = new();
-        ContactController controller = new(context, emailService);
+        ContactController controller = new(context, emailService, NullLogger<ContactController>.Instance);
 
         IActionResult result = await controller.SubmitQuote(ValidInquiry(), "https://spam.bot");
 
@@ -72,7 +79,7 @@ public class ContactControllerTests
     {
         using ApplicationDbContext context = CreateContext();
         RecordingEmailService emailService = new();
-        ContactController controller = new(context, emailService);
+        ContactController controller = new(context, emailService, NullLogger<ContactController>.Instance);
         ContactInquiry inquiry = ValidInquiry();
         controller.ModelState.AddModelError(nameof(ContactInquiry.Email), "Invalid email");
 
@@ -90,7 +97,7 @@ public class ContactControllerTests
     {
         using ApplicationDbContext context = CreateContext();
         RecordingEmailService emailService = new();
-        ContactController controller = new(context, emailService);
+        ContactController controller = new(context, emailService, NullLogger<ContactController>.Instance);
         ContactInquiry inquiry = ValidInquiry();
 
         IActionResult result = await controller.SubmitQuote(inquiry, null);
@@ -106,5 +113,26 @@ public class ContactControllerTests
         Assert.Equal("Sam Foreman", name);
         Assert.Equal("sam@summit.test", email);
         Assert.Equal("We need custom quoting software.", body);
+    }
+
+    [Fact]
+    public async Task SubmitQuote_WhenEmailThrows_StillPersistsInquiryAndRedirectsToThankYou()
+    {
+        using ApplicationDbContext context = CreateContext();
+        RecordingEmailService emailService = new()
+        {
+            ExceptionToThrow = new InvalidOperationException("SMTP down")
+        };
+        ContactController controller = new(context, emailService, NullLogger<ContactController>.Instance);
+        ContactInquiry inquiry = ValidInquiry();
+
+        IActionResult result = await controller.SubmitQuote(inquiry, null);
+
+        RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("ThankYou", redirect.ActionName);
+
+        ContactInquiry saved = Assert.Single(context.ContactInquiries);
+        Assert.Equal("Sam Foreman", saved.Name);
+        Assert.Empty(emailService.Sent);
     }
 }

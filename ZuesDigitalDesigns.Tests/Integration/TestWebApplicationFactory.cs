@@ -17,8 +17,9 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
     private readonly string _databaseName = $"zdd-tests-{Guid.NewGuid()}";
 
     public FakeEmailService EmailService { get; } = new();
-    public StubHttpMessageHandler AiServiceHandler { get; } = new();
-    public string? AiServiceInternalKey { get; set; } = "test-internal-key";
+    public StubHttpMessageHandler GeminiHandler { get; } = new();
+    public string? GeminiApiKey { get; set; } = "test-gemini-key";
+    public int ChatPerMinute { get; set; } = 12;
     public string EnvironmentName { get; set; } = "Development";
     public bool? EnableChat { get; set; }
 
@@ -31,8 +32,10 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
             Dictionary<string, string?> overrides = new()
             {
                 ["ConnectionStrings:DefaultConnection"] = "Server=localhost;Database=UnusedInTests;",
-                ["AiService:BaseUrl"] = "http://ai-service.test/",
-                ["AiService:InternalKey"] = AiServiceInternalKey
+                ["Gemini:BaseUrl"] = "http://gemini.test/v1beta/",
+                ["Gemini:ApiKey"] = GeminiApiKey,
+                ["Gemini:Model"] = "gemini-2.5-flash-lite",
+                ["RateLimiting:ChatPerMinute"] = ChatPerMinute.ToString()
             };
             if (EnableChat.HasValue)
             {
@@ -51,11 +54,11 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
             services.RemoveAll<EmailService>();
             services.AddSingleton<EmailService>(EmailService);
 
-            services.AddHttpClient("AiService", client =>
+            services.AddHttpClient("Gemini", client =>
             {
-                client.BaseAddress = new Uri("http://ai-service.test/");
-                client.Timeout = Timeout.InfiniteTimeSpan;
-            }).ConfigurePrimaryHttpMessageHandler(() => AiServiceHandler);
+                client.BaseAddress = new Uri("http://gemini.test/v1beta/");
+                client.Timeout = TimeSpan.FromSeconds(45);
+            }).ConfigurePrimaryHttpMessageHandler(() => GeminiHandler);
         });
     }
 
@@ -114,17 +117,21 @@ public sealed partial class TestWebApplicationFactory : WebApplicationFactory<Pr
             (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
 
         public HttpRequestMessage? LastRequest { get; private set; }
-        public string? LastInternalKey { get; private set; }
+        public string? LastApiKey { get; private set; }
+        public string? LastRequestBody { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             LastRequest = request;
-            LastInternalKey = request.Headers.TryGetValues("X-Internal-Key", out IEnumerable<string>? values)
+            LastApiKey = request.Headers.TryGetValues("x-goog-api-key", out IEnumerable<string>? values)
                 ? values.FirstOrDefault()
                 : null;
-            return Responder(request, cancellationToken);
+            LastRequestBody = request.Content is not null
+                ? await request.Content.ReadAsStringAsync(cancellationToken)
+                : null;
+            return await Responder(request, cancellationToken);
         }
     }
 }

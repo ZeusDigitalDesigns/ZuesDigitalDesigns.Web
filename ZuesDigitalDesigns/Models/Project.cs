@@ -26,7 +26,7 @@ public class Project
     [MaxLength(255)]
     public string RepoUrl { get; set; } = string.Empty;
     
-    public string Problem { get; set; } 
-    public string Solution { get; set; }
-    public string TechStack { get; set; }
+    public string Problem { get; set; } = string.Empty;
+    public string Solution { get; set; } = string.Empty;
+    public string TechStack { get; set; } = string.Empty;
 }

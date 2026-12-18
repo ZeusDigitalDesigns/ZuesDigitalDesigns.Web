@@ -14,14 +14,172 @@
     </header>
 
     <section id="technical-documentation" class="services-section mb-5">
-        <h2 class="section-title text-uppercase">Technical Documentation</h2>
+        <h2 class="section-title text-uppercase">
+            Technical Documentation Samples
+        </h2>
         <p class="lead text-light">
-            Make software and operational tools easier to understand, use,
-            and maintain with documentation shaped for your team's workflow.
+            Explore concise examples across operational, software, and
+            safety documentation.
         </p>
-        <p class="text-light">
-            Documentation can describe system features, data entry,
-            troubleshooting steps, and the handoffs between people and tools.
+        <p class="doc-redaction-note">
+            Illustrative samples only. Identifiers and sensitive details have
+            been generalized.
+        </p>
+
+        <div class="doc-search-group">
+            <label for="documentation-search" class="doc-search-label">
+                Search documentation samples
+            </label>
+            <input id="documentation-search"
+                   class="doc-search-input"
+                   type="search"
+                   placeholder="Search by title or keyword..."
+                   autocomplete="off"
+                   aria-controls="documentation-cards" />
+        </div>
+
+        <div class="doc-filter-buttons" role="group"
+             aria-label="Filter documentation by category">
+            <button type="button" class="doc-filter-button is-active"
+                    data-category="all" aria-pressed="true">
+                All
+            </button>
+            <button type="button" class="doc-filter-button"
+                    data-category="sop" aria-pressed="false">
+                SOP
+            </button>
+            <button type="button" class="doc-filter-button"
+                    data-category="api" aria-pressed="false">
+                API
+            </button>
+            <button type="button" class="doc-filter-button"
+                    data-category="architecture" aria-pressed="false">
+                Architecture
+            </button>
+            <button type="button" class="doc-filter-button"
+                    data-category="sds" aria-pressed="false">
+                SDS
+            </button>
+        </div>
+
+        <p id="documentation-results" class="doc-results-status"
+           role="status" aria-live="polite">
+            Showing 4 documentation samples.
+        </p>
+
+        <div id="documentation-cards" class="doc-card-grid">
+            <article class="doc-card" data-category="sop">
+                <div class="doc-card-heading">
+                    <span class="doc-category-tag">SOP</span>
+                    <span class="doc-meta">Field operations · Rev 2.1</span>
+                </div>
+                <h3>Weekly Restock &amp; Inspection</h3>
+                <p class="doc-card-intro">
+                    A repeatable checklist for restocking and inspecting a
+                    field-deployed vending unit.
+                </p>
+                <div class="doc-sample-content">
+                    <h4>Purpose</h4>
+                    <p>
+                        Standardize restocking, sanitization, and diagnostic
+                        checks while reducing downtime and inventory variance.
+                    </p>
+                    <h4>Procedure excerpt</h4>
+                    <ol>
+                        <li>Inspect the cabinet, terminal, and power cable.</li>
+                        <li>Compare slot counts with the route manifest.</li>
+                        <li>Sanitize touchpoints and allow them to air-dry.</li>
+                        <li>Restock using first-in, first-out rotation.</li>
+                        <li>Run a test vend and confirm telemetry sync.</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="doc-card" data-category="api">
+                <div class="doc-card-heading">
+                    <span class="doc-category-tag">API</span>
+                    <span class="doc-meta">REST · JSON</span>
+                </div>
+                <h3>Inventory Restock Endpoint</h3>
+                <p class="doc-card-intro">
+                    Records a completed restock event and refreshes inventory
+                    counts for operator dashboards.
+                </p>
+                <div class="doc-sample-content">
+                    <h4>Request</h4>
+                    <p class="doc-endpoint">
+                        <span>POST</span> /api/v2/inventory/restock
+                    </p>
+                    <p>Authorization: Bearer token</p>
+                    <pre><code>{
+  &quot;machineId&quot;: &quot;[REDACTED]&quot;,
+  &quot;technicianId&quot;: &quot;[REDACTED]&quot;,
+  &quot;itemsAdded&quot;: 12
+}</code></pre>
+                    <p>
+                        Returns <code>200 OK</code> when the event is synced;
+                        rejects missing fields or invalid item counts.
+                    </p>
+                </div>
+            </article>
+
+            <article class="doc-card" data-category="architecture">
+                <div class="doc-card-heading">
+                    <span class="doc-category-tag">Architecture</span>
+                    <span class="doc-meta">System overview</span>
+                </div>
+                <h3>Document Processing Pipeline</h3>
+                <p class="doc-card-intro">
+                    A high-level view of how submitted operational data
+                    becomes a versioned, audit-ready document.
+                </p>
+                <div class="doc-sample-content">
+                    <h4>Pipeline layers</h4>
+                    <ol>
+                        <li><strong>Ingestion:</strong> Accepts structured submissions.</li>
+                        <li><strong>Validation:</strong> Checks schema and required fields.</li>
+                        <li><strong>Rendering:</strong> Applies approved document templates.</li>
+                        <li><strong>Storage:</strong> Saves snapshots and indexes metadata.</li>
+                    </ol>
+                    <p>
+                        Output: a timestamped document that can be retrieved
+                        for review and audit.
+                    </p>
+                </div>
+            </article>
+
+            <article class="doc-card" data-category="sds">
+                <div class="doc-card-heading">
+                    <span class="doc-category-tag">SDS</span>
+                    <span class="doc-meta">Safety quick-reference</span>
+                </div>
+                <h3>Industrial Contact Cleaner</h3>
+                <p class="doc-card-intro">
+                    A concise, safety-focused summary of handling and
+                    response information for a cleaning product.
+                </p>
+                <div class="doc-sample-content">
+                    <h4>Hazard summary</h4>
+                    <p>
+                        Flammable liquid and skin or eye irritant. Keep away
+                        from heat, sparks, and energized electrical contacts.
+                    </p>
+                    <h4>Controls &amp; first aid</h4>
+                    <ul>
+                        <li>Wear chemical-resistant gloves and safety glasses.</li>
+                        <li>Use local exhaust ventilation during application.</li>
+                        <li>For eye exposure, flush with water for 15 minutes.</li>
+                    </ul>
+                    <p class="doc-disclaimer">
+                        Refer to the current product SDS for complete guidance.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <p id="documentation-empty" class="doc-empty-state" hidden>
+            No documentation samples match your search. Try another keyword
+            or choose a different category.
         </p>
     </section>
 
@@ -46,3 +204,7 @@
         </a>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/technical-docs.js" asp-append-version="true"></script>
+}

@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using ZuesDigitalDesigns.Data;
 
 namespace ZuesDigitalDesigns.Tests.Integration;
 
@@ -28,5 +30,43 @@ public class PageRoutesIntegrationTests
         string html = await response.Content.ReadAsStringAsync();
         Assert.Contains(expectedText, html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("request-verification-token", html);
+    }
+
+    [Fact]
+    public async Task Portfolio_RendersProjectCarouselsAndServesAllPortfolioImages()
+    {
+        using TestWebApplicationFactory factory = new();
+        using (IServiceScope scope = factory.Services.CreateScope())
+        {
+            ApplicationDbContext db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Database.EnsureCreated();
+        }
+
+        using HttpClient client = factory.CreateClient();
+        HttpResponseMessage pageResponse = await client.GetAsync("/Portfolio");
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+
+        string html = await pageResponse.Content.ReadAsStringAsync();
+        string[] expectedImages =
+        [
+            "/images/qrforge-logo.png",
+            "/images/portfolio/QRForge-1.png",
+            "/images/portfolio/QRForge-2.png",
+            "/images/Nexus-logo.png",
+            "/images/portfolio/nexus-sports-1.png",
+            "/images/portfolio/nexus-sports-2.png",
+            "/images/dance-logo.png",
+            "/images/portfolio/edsbanner.png",
+            "/images/portfolio/edslandingpage.png"
+        ];
+
+        foreach (string imagePath in expectedImages)
+        {
+            Assert.Contains(imagePath, html);
+
+            using HttpResponseMessage imageResponse = await client.GetAsync(imagePath);
+            Assert.Equal(HttpStatusCode.OK, imageResponse.StatusCode);
+            Assert.Equal("image/png", imageResponse.Content.Headers.ContentType?.MediaType);
+        }
     }
 }

@@ -1,0 +1,118 @@
+@model ZuesDigitalDesigns.ViewModels.TechnicalWritingShowcaseViewModel
+@{
+    ViewData["Title"] = "Documentation & SOP Services";
+}
+
+<div class="container my-5 py-4">
+    <header class="text-center mb-5">
+        <p class="doc-eyebrow text-uppercase mb-2">
+            Documentation &amp; Operational Services
+        </p>
+        <h1 class="text-brand-orange text-uppercase">
+            @Model.PageHeading
+        </h1>
+        <p class="lead text-light mx-auto" style="max-width: 820px;">
+            @Model.PageSubheading
+        </p>
+        <p class="mt-3 mb-0">
+            <a asp-controller="Home"
+               asp-action="TechnicalDocs"
+               class="doc-secondary-link">
+                Explore interactive sample previews &rarr;
+            </a>
+        </p>
+    </header>
+
+    <partial name="_DocsComparisonGuide" />
+
+    @if (Model.FeaturedService is not null)
+    {
+        <section class="services-section mb-5" aria-label="Most requested offering">
+            <div class="doc-featured-banner text-start">
+                <span class="doc-category-tag">Most Requested</span>
+                <h2 class="h3 text-white mt-2 mb-2">
+                    @Model.FeaturedService.Title
+                </h2>
+                <p class="doc-problem-lead mb-2">
+                    <strong>The headache:</strong>
+                    @Model.FeaturedService.BusinessProblem
+                </p>
+                <p class="doc-examples mb-2">
+                    <strong>Examples:</strong>
+                    @Model.FeaturedService.PlainEnglishExamples
+                </p>
+                <p class="doc-tech-term mb-3">
+                    Technical name: @Model.FeaturedService.TechnicalTerm
+                </p>
+                <a asp-controller="Services"
+                   asp-action="ServiceDetails"
+                   asp-route-id="@Model.FeaturedService.Id"
+                   class="btn btn-brand-orange fw-bold">
+                    See details &amp; sample PDFs
+                </a>
+            </div>
+        </section>
+    }
+
+    <section id="service-offerings" class="services-section mb-5">
+        <h2 class="section-title text-uppercase">
+            All Documentation Packages
+        </h2>
+        <div class="doc-card-grid">
+            @foreach (ZuesDigitalDesigns.Models.TechnicalWritingService service in Model.Services)
+            {
+                <article class="doc-card"
+                         data-category="@service.Category.ToLowerInvariant()">
+                    <div class="doc-card-heading">
+                        <span class="doc-category-tag">@service.Category</span>
+                        <span class="doc-meta">@service.TechnicalTerm</span>
+                    </div>
+                    <h3>@service.Title</h3>
+                    <p class="doc-problem-lead">
+                        <strong>The headache:</strong> @service.BusinessProblem
+                    </p>
+                    <p class="doc-examples">
+                        <strong>Examples:</strong> @service.PlainEnglishExamples
+                    </p>
+                    <p class="doc-card-intro">@service.Description</p>
+                    <div class="doc-sample-content">
+                        <div class="doc-pdf-links mb-3">
+                            @if (!string.IsNullOrWhiteSpace(service.SamplePdfPrimary))
+                            {
+                                <a asp-controller="Services"
+                                   asp-action="SamplePdf"
+                                   asp-route-file="@service.SamplePdfPrimary"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="doc-pdf-link">
+                                    Sample PDF 1
+                                </a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(service.SamplePdfSecondary))
+                            {
+                                <a asp-controller="Services"
+                                   asp-action="SamplePdf"
+                                   asp-route-file="@service.SamplePdfSecondary"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="doc-pdf-link">
+                                    Sample PDF 2
+                                </a>
+                            }
+                        </div>
+                        <a asp-controller="Services"
+                           asp-action="ServiceDetails"
+                           asp-route-id="@service.Id"
+                           class="btn-project d-inline-block">
+                            View Package Details
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/technical-docs.js" asp-append-version="true"></script>
+}

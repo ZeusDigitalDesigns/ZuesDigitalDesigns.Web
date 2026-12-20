@@ -145,6 +145,10 @@ namespace ZuesDigitalDesigns.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BusinessProblem")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -156,6 +160,22 @@ namespace ZuesDigitalDesigns.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
+                    b.Property<string>("PlainEnglishExamples")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SamplePdfPrimary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SamplePdfSecondary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TechnicalTerm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -163,6 +183,112 @@ namespace ZuesDigitalDesigns.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TechnicalWritingServices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BusinessProblem = "New hires keep asking the same questions, or steps get skipped during opening, closing, or equipment setups.",
+                            Category = "SOP",
+                            Description = "Clear, step-by-step checklists with safety prerequisites, verification checks, and completion criteria anyone on the crew can follow.",
+                            DisplayOrder = 1,
+                            PlainEnglishExamples = "Onboarding new hires, opening/closing checklists, seasonal HVAC maintenance, and CNC router tool changes.",
+                            SamplePdfPrimary = "SOP-HVAC-104_ Commercial RTU Preventive Maintenance.pdf",
+                            SamplePdfSecondary = "SOP-MFG-208_ 3-Axis CNC Router Tool Change.pdf",
+                            TechnicalTerm = "Standard Operating Procedure (SOP)",
+                            Title = "Step-by-Step Team Checklists & Playbooks"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BusinessProblem = "Customers or new staff get stuck setting up a portal, login, or piece of hardware on day one—causing avoidable support calls.",
+                            Category = "Guide",
+                            Description = "Short, repeatable setup guides that get customers and staff from unboxing or first login to working smoothly in minutes.",
+                            DisplayOrder = 2,
+                            PlainEnglishExamples = "Repeatable customer guides, first-10-minutes admin portal setup, and 5-minute card reader activation.",
+                            SamplePdfPrimary = "QSG-SW-402_ Admin Portal First 10 Minutes.pdf",
+                            SamplePdfSecondary = "QSG-HW-401_ Smart Cashless Card Reader.pdf",
+                            TechnicalTerm = "End-User Quick-Start Guide (QSG)",
+                            Title = "Customer & Staff Quick-Start Guides"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BusinessProblem = "When equipment acts up mid-shift or a web portal slows down, staff waste hours guessing instead of checking root causes in order.",
+                            Category = "Runbook",
+                            Description = "Symptom-first diagnostic playbooks that walk technicians and ops staff from rapid triage to verified recovery and escalation.",
+                            DisplayOrder = 3,
+                            PlainEnglishExamples = "Rapid field triage for iced cooling coils and step-by-step recovery for 502 web outages or database lockups.",
+                            SamplePdfPrimary = "RB-MECH-501_ Evaporator Coil Icing Runbook.pdf",
+                            SamplePdfSecondary = "RB-OPS-502_ HTTP 502 & SQL Pool Exhaustion.pdf",
+                            TechnicalTerm = "Troubleshooting Runbook",
+                            Title = "Fix-It & Emergency Triage Guides"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BusinessProblem = "Your crew handles cleaners, solvents, or refrigerants and needs fast PPE, storage, and first-aid answers without digging through binders.",
+                            Category = "SDS",
+                            Description = "Structured hazard, PPE, spill-response, and first-aid references formatted cleanly for shop and field visibility.",
+                            DisplayOrder = 4,
+                            PlainEnglishExamples = "Isopropyl alcohol shop-cleaner handling and R-410A refrigerant safety rules (always verified against supplier sheets).",
+                            SamplePdfPrimary = "SDS-CHEM-001_ Isopropyl Alcohol 99%.pdf",
+                            SamplePdfSecondary = "SDS-CHEM-002_ R-410A Refrigerant Blend.pdf",
+                            TechnicalTerm = "Safety Data Sheet (SDS · 16-Section GHS)",
+                            Title = "Shop-Floor Chemical & Hazard Sheets"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BusinessProblem = "Two software tools or connected devices need to share live inventory or payment updates without manual spreadsheets.",
+                            Category = "API",
+                            Description = "Exact request/response schemas, authentication rules, error codes, and retry policies so integrations work cleanly.",
+                            DisplayOrder = 5,
+                            PlainEnglishExamples = "Pulling live machine stock counts into a dashboard and sending instant payment/dispense webhook alerts.",
+                            SamplePdfPrimary = "API Ref_ Get Machine Inventory.pdf",
+                            SamplePdfSecondary = "API Ref_ Dispense Settlement Webhook.pdf",
+                            TechnicalTerm = "REST API & Webhook Reference",
+                            Title = "App-to-App Connection Guides"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            BusinessProblem = "Nobody has a clear map of how your website, user roles, database, and field equipment connect—making upgrades risky.",
+                            Category = "Architecture",
+                            Description = "Plain, structured blueprints showing every component, security boundary, request flow, and engineering trade-off.",
+                            DisplayOrder = 6,
+                            PlainEnglishExamples = "Multi-role scheduling portal layout (Admin, Staff, Member) and cellular fleet telemetry ingestion pipeline.",
+                            SamplePdfPrimary = "ARCH-WEB-301_ Multi-Role Scheduling Web Portal.pdf",
+                            SamplePdfSecondary = "ARCH-SYS-302_ Fleet Telemetry Ingestion Pipeline.pdf",
+                            TechnicalTerm = "System Architecture Overview",
+                            Title = "System & Workflow Blueprints"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            BusinessProblem = "Your developer or contractor needs safe, copy-paste-ready starter code so connections do not drop requests or leak security checks.",
+                            Category = "DevGuide",
+                            Description = "Production-ready integration examples with lifecycle management, timeout handling, and cryptographic verification.",
+                            DisplayOrder = 7,
+                            PlainEnglishExamples = "Typed C#/.NET HTTP client setup and constant-time webhook signature verification.",
+                            SamplePdfPrimary = "DEV-CS-601_ Typed HttpClient Wrapper.pdf",
+                            SamplePdfSecondary = "DEV-CS-602_ Constant-Time Webhook Validator.pdf",
+                            TechnicalTerm = "Code Integration & SDK Guide",
+                            Title = "Developer Integration Snippets"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            BusinessProblem = "Staff and partners get caught off guard by software updates—missing new tools or breaking existing workflows.",
+                            Category = "ReleaseNotes",
+                            Description = "Clear summaries of what changed, who is affected, breaking-change actions, and verification/rollback steps.",
+                            DisplayOrder = 8,
+                            PlainEnglishExamples = "Major platform feature launches and critical hotfix/rollback summaries.",
+                            SamplePdfPrimary = "REL-2.0.0_ Major Platform Release Notes.pdf",
+                            SamplePdfSecondary = "REL-2.0.3_ Critical Patch Release Notes.pdf",
+                            TechnicalTerm = "Software Release Notes",
+                            Title = "Customer & Team Update Notes"
+                        });
                 });
 #pragma warning restore 612, 618
         }

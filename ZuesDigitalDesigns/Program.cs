@@ -23,6 +23,7 @@ public class Program
         builder.Services.AddControllersWithViews();
         builder.Services.AddTransient<EmailService>();
         builder.Services.AddSingleton<ChatPromptService>();
+        builder.Services.AddScoped<ITechnicalWritingService, EfTechnicalWritingService>();
         builder.Services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-CSRF-TOKEN";

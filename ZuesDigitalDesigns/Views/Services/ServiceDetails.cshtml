@@ -1,0 +1,72 @@
+@model ZuesDigitalDesigns.Models.TechnicalWritingService
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container my-5 py-4">
+    <div class="mb-4">
+        <a asp-controller="Services"
+           asp-action="TechnicalWriting"
+           class="doc-secondary-link">
+            &larr; Back to Documentation Packages
+        </a>
+    </div>
+
+    <article class="doc-featured-banner">
+        <div class="doc-card-heading">
+            <span class="doc-category-tag">@Model.Category</span>
+            <span class="doc-meta">Technical name: @Model.TechnicalTerm</span>
+        </div>
+
+        <h1 class="text-brand-orange mt-2 mb-3">@Model.Title</h1>
+
+        <p class="doc-problem-lead fs-5 mb-3">
+            <strong>What headache this solves:</strong> @Model.BusinessProblem
+        </p>
+
+        <p class="doc-examples fs-5 mb-3">
+            <strong>Real-world examples:</strong> @Model.PlainEnglishExamples
+        </p>
+
+        <p class="text-light mb-4">@Model.Description</p>
+
+        <h2 class="h5 text-white mb-3">Redacted Portfolio Samples</h2>
+        <div class="doc-pdf-links mb-4">
+            @if (!string.IsNullOrWhiteSpace(Model.SamplePdfPrimary))
+            {
+                <a asp-controller="Services"
+                   asp-action="SamplePdf"
+                   asp-route-file="@Model.SamplePdfPrimary"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="doc-pdf-link">
+                    Open @Model.SamplePdfPrimary
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.SamplePdfSecondary))
+            {
+                <a asp-controller="Services"
+                   asp-action="SamplePdf"
+                   asp-route-file="@Model.SamplePdfSecondary"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="doc-pdf-link">
+                    Open @Model.SamplePdfSecondary
+                </a>
+            }
+        </div>
+    </article>
+
+    <div class="doc-cta-banner text-center mt-5">
+        <p class="doc-cta-text mb-3">
+            Not sure what you need? Tell me what&apos;s slowing you down and
+            I&apos;ll point you to the right option.
+        </p>
+        <a asp-controller="Contact"
+           asp-action="Index"
+           asp-route-topic="docs"
+           class="btn btn-brand-orange btn-lg px-5 py-3 fw-bold shadow">
+            TELL ME WHAT&apos;S SLOWING YOU DOWN
+        </a>
+    </div>
+</div>

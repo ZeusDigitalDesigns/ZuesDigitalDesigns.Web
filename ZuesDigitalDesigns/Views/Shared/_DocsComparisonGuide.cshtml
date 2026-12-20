@@ -1,0 +1,160 @@
+<section id="which-one-do-i-need" class="services-section mb-5">
+    <h2 class="section-title text-uppercase">
+        Which One Do I Need?
+    </h2>
+    <p class="lead text-light mx-auto mb-4" style="max-width: 780px;">
+        You do not need to memorize technical jargon. Pick what is slowing your
+        team or customers down to see the matching guide and examples below.
+    </p>
+
+    <div class="doc-guided-selector"
+         role="region"
+         aria-label="Guided deliverable selector">
+        <p class="doc-selector-prompt">
+            What&apos;s slowing you down right now?
+        </p>
+        <div class="doc-headache-pills">
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="sop"
+                    data-recommendation="You need a Step-by-Step Team Checklist (SOP) — built for onboarding new hires, opening/closing checklists, and repeatable shop or field work."
+                    aria-pressed="false">
+                New hires keep asking the same questions
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="guide"
+                    data-recommendation="You need a Customer &amp; Staff Quick-Start Guide — repeatable setup sheets that walk people through their first 10 minutes or hardware activation."
+                    aria-pressed="false">
+                Customers or staff get stuck on setup
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="runbook"
+                    data-recommendation="You need a Fix-It Triage Guide (Runbook) — symptom-first steps so staff stop guessing when equipment or software goes down."
+                    aria-pressed="false">
+                People guess when something breaks
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="sds"
+                    data-recommendation="You need a Shop-Floor Chemical &amp; Hazard Sheet (SDS) — quick PPE, storage, and first-aid references for cleaners and refrigerants."
+                    aria-pressed="false">
+                Crew handles cleaners or chemicals
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="api"
+                    data-recommendation="You need an App-to-App Connection Guide (API Docs) — exact rules so two software tools or devices can sync inventory and payments."
+                    aria-pressed="false">
+                Two tools need to share live data
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="architecture"
+                    data-recommendation="You need a System &amp; Workflow Blueprint (Architecture) — a clear map of how your site, roles, database, and field gear fit together."
+                    aria-pressed="false">
+                Nobody has a map of how things connect
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="devguide"
+                    data-recommendation="You need Developer Integration Snippets (SDK Guide) — copy-paste-ready patterns so code integrations stay fast and secure."
+                    aria-pressed="false">
+                A developer needs safe starter code
+            </button>
+            <button type="button"
+                    class="doc-headache-pill"
+                    data-headache-category="releasenotes"
+                    data-recommendation="You need Customer &amp; Team Update Notes (Release Notes) — plain summaries of what changed and any required actions."
+                    aria-pressed="false">
+                Updates catch everyone off guard
+            </button>
+        </div>
+        <p id="doc-recommendation"
+           class="doc-recommendation"
+           role="status"
+           aria-live="polite"
+           hidden></p>
+    </div>
+
+    <div class="doc-table-wrap">
+        <table class="doc-comparison-table">
+            <caption class="visually-hidden">
+                Comparison matching common small-business headaches to the right
+                plain-English document and technical deliverable name
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">If you&apos;re dealing with&hellip;</th>
+                    <th scope="col">What solves it (plain English)</th>
+                    <th scope="col">Everyday examples</th>
+                    <th scope="col">Technical term</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Repeated training questions or skipped steps</td>
+                    <td>Step-by-Step Team Checklists &amp; Playbooks</td>
+                    <td>Onboarding new hires, opening/closing checklists, routine maintenance</td>
+                    <td>Standard Operating Procedure (SOP)</td>
+                </tr>
+                <tr>
+                    <td>First-day login or hardware setup support calls</td>
+                    <td>Customer &amp; Staff Quick-Start Guides</td>
+                    <td>Repeatable customer guides, portal first-10-minutes setup, card reader activation</td>
+                    <td>End-User Quick-Start Guide (QSG)</td>
+                </tr>
+                <tr>
+                    <td>Slow guesswork during breakdowns or outages</td>
+                    <td>Fix-It &amp; Emergency Triage Guides</td>
+                    <td>Iced coil diagnostics, HTTP 502 &amp; database recovery steps</td>
+                    <td>Troubleshooting Runbook</td>
+                </tr>
+                <tr>
+                    <td>Safety, PPE, and spill questions on the floor</td>
+                    <td>Shop-Floor Chemical &amp; Hazard Sheets</td>
+                    <td>Isopropyl alcohol cleaner handling, R-410A refrigerant safety</td>
+                    <td>Safety Data Sheet (SDS · 16-Section GHS)</td>
+                </tr>
+                <tr>
+                    <td>Manual data entry between software or machines</td>
+                    <td>App-to-App Connection Guides</td>
+                    <td>Live inventory lookup, automatic payment &amp; dispense webhooks</td>
+                    <td>REST API &amp; Webhook Reference</td>
+                </tr>
+                <tr>
+                    <td>Risky handoffs with no big-picture system map</td>
+                    <td>System &amp; Workflow Blueprints</td>
+                    <td>Multi-role scheduling portal map, fleet telemetry pipeline</td>
+                    <td>System Architecture Overview</td>
+                </tr>
+                <tr>
+                    <td>Integrators needing reliable, secure code patterns</td>
+                    <td>Developer Integration Snippets</td>
+                    <td>Typed C# API client wrapper, webhook signature validator</td>
+                    <td>Code Integration &amp; SDK Guide</td>
+                </tr>
+                <tr>
+                    <td>Surprise software updates breaking routines</td>
+                    <td>Customer &amp; Team Update Notes</td>
+                    <td>Major launch summaries, patch fix &amp; rollback notes</td>
+                    <td>Software Release Notes</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-cta-banner mt-4">
+        <p class="doc-cta-text mb-3">
+            Not sure what you need? Tell me what&apos;s slowing you down and
+            I&apos;ll point you to the right option.
+        </p>
+        <a asp-controller="Contact"
+           asp-action="Index"
+           asp-route-topic="docs"
+           class="btn btn-brand-orange btn-lg px-4 py-2 fw-bold shadow">
+            TELL ME WHAT&apos;S SLOWING YOU DOWN
+        </a>
+    </div>
+</section>

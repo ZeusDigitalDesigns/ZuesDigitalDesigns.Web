@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
 using ZuesDigitalDesigns.Controllers;
 using ZuesDigitalDesigns.Models;
 using ZuesDigitalDesigns.Services;
@@ -8,6 +10,16 @@ namespace ZuesDigitalDesigns.Tests.Unit;
 
 public class ServicesControllerTests
 {
+    private sealed class FakeWebHostEnvironment(string contentRootPath) : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "ZuesDigitalDesigns";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = contentRootPath;
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = contentRootPath;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+
     private sealed class FakeTechnicalWritingService(List<TechnicalWritingService> services)
         : ITechnicalWritingService
     {
@@ -81,5 +93,59 @@ public class ServicesControllerTests
 
         ViewResult view = Assert.IsType<ViewResult>(result);
         Assert.Same(item, view.Model);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SamplePdf_WithMissingFilename_ReturnsBadRequest(string? file)
+    {
+        ServicesController controller = new(new FakeTechnicalWritingService([]));
+
+        IActionResult result = controller.SamplePdf(file);
+
+        Assert.IsType<BadRequestResult>(result);
+    }
+
+    [Theory]
+    [InlineData("../appsettings.json")]
+    [InlineData("Knowledge/SOP-HVAC-104_ Commercial RTU Preventive Maintenance.pdf")]
+    [InlineData("not-in-allowlist.pdf")]
+    public void SamplePdf_WithDisallowedOrTraversalFilename_ReturnsNotFound(string file)
+    {
+        ServicesController controller = new(new FakeTechnicalWritingService([]));
+
+        IActionResult result = controller.SamplePdf(file);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public void SamplePdf_WithAllowedExistingPdf_ReturnsPhysicalPdfFile()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"zdd-pdf-{Guid.NewGuid()}");
+        string knowledgeDir = Path.Combine(tempRoot, "Knowledge");
+        Directory.CreateDirectory(knowledgeDir);
+        const string sampleName = "SOP-HVAC-104_ Commercial RTU Preventive Maintenance.pdf";
+        string samplePath = Path.Combine(knowledgeDir, sampleName);
+
+        try
+        {
+            File.WriteAllBytes(samplePath, "%PDF-1.4\n"u8.ToArray());
+            ServicesController controller = new(
+                new FakeTechnicalWritingService([]),
+                new FakeWebHostEnvironment(tempRoot));
+
+            IActionResult result = controller.SamplePdf(sampleName);
+
+            PhysicalFileResult fileResult = Assert.IsType<PhysicalFileResult>(result);
+            Assert.Equal("application/pdf", fileResult.ContentType);
+            Assert.Equal(samplePath, fileResult.FileName);
+        }
+        finally
+        {
+            Directory.Delete(tempRoot, recursive: true);
+        }
     }
 }

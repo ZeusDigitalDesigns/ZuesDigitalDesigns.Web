@@ -60,6 +60,18 @@ public class ContactControllerTests
     }
 
     [Fact]
+    public void Index_WithDocsTopic_PrepopulatesStarterMessageAndPrompt()
+    {
+        using ApplicationDbContext context = CreateContext();
+        ContactController controller = new(context, new RecordingEmailService(), NullLogger<ContactController>.Instance);
+
+        ViewResult view = Assert.IsType<ViewResult>(controller.Index("docs"));
+        ContactInquiry model = Assert.IsType<ContactInquiry>(view.Model);
+        Assert.Contains("What's slowing us down", model.Message);
+        Assert.NotNull(view.ViewData["DocsCtaPrompt"]);
+    }
+
+    [Fact]
     public async Task SubmitQuote_WithHoneypotPopulated_RedirectsWithoutSavingOrEmailing()
     {
         using ApplicationDbContext context = CreateContext();

@@ -22,8 +22,24 @@ public class ContactController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public IActionResult Index(string? topic = null)
     {
+        if (string.Equals(topic, "docs", StringComparison.OrdinalIgnoreCase))
+        {
+            ViewData["DocsCtaPrompt"] =
+                "Not sure which document fits? Briefly describe what keeps slowing your crew or customers down, and we will point you to the right option.";
+
+            return View(new ContactInquiry
+            {
+                Name = string.Empty,
+                Email = string.Empty,
+                Message =
+                    "What's slowing us down right now:\n" +
+                    "- Task or bottleneck (e.g., onboarding new hires, opening/closing checklist, customer guide): \n" +
+                    "- Who will use it: "
+            });
+        }
+
         return View();
     }
 

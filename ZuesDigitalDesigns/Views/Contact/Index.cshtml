@@ -3,6 +3,7 @@
 @inject IConfiguration Configuration
 @{
     bool enableChat = Configuration.GetValue<bool>("Features:EnableChat");
+    string? docsCtaPrompt = ViewData["DocsCtaPrompt"] as string;
 }
 
 <h1 class="text-brand-orange mb-4">Get a Quote</h1>
@@ -10,6 +11,13 @@
     Tell us whether you need custom software, operational documentation,
     SOPs, or a connected turnkey solution.
 </p>
+
+@if (!string.IsNullOrWhiteSpace(docsCtaPrompt))
+{
+    <div class="doc-recommendation mb-4" role="status">
+        @docsCtaPrompt
+    </div>
+}
 
 <div class="row g-4 align-items-start">
     <div class="@(enableChat ? "col-12 col-lg-7" : "col-12 col-lg-8")">

@@ -51,4 +51,20 @@ public class ChatPromptServiceTests
             Directory.Delete(tempDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void BuildSystemPrompt_WithProjectKnowledgeDir_IncludesPlainEnglishSopGuidance()
+    {
+        string knowledgeDir = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..", "..",
+            "ZuesDigitalDesigns", "Knowledge"));
+
+        string docsPrompt = ChatPromptService.BuildSystemPrompt("docs", knowledgeDir);
+
+        Assert.Contains("onboarding new hires", docsPrompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("opening and closing checklists", docsPrompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("repeatable customer", docsPrompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("SOP-HVAC-104", docsPrompt);
+    }
 }

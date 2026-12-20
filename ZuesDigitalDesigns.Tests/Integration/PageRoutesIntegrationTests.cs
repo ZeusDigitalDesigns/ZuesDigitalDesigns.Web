@@ -156,4 +156,128 @@ public class PageRoutesIntegrationTests
         Assert.Contains("mode=\"scoper\"", html);
         Assert.Contains("zdd-chat.js", html);
     }
+
+    [Fact]
+    public async Task Home_RendersPlainEnglishOutcomesWithoutTechArsenalOrBlockingSplash()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Affordable Custom Websites.", html);
+        Assert.Contains("Get Found Online", html);
+        Assert.Contains("Mobile-Friendly Layout", html);
+        Assert.Contains("Business Tools &amp; Team Guides", html);
+        Assert.Contains("/Home/TechnicalDocs", html);
+        Assert.Contains("/Home/About#under-the-hood", html);
+
+        Assert.DoesNotContain("The Tech Arsenal", html);
+        Assert.DoesNotContain(".NET 10", html);
+        Assert.DoesNotContain("SQL Server", html);
+        Assert.DoesNotContain("matrix-splash", html);
+    }
+
+    [Fact]
+    public async Task About_RendersUnderTheHoodTechStackSpecPlates()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/Home/About");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"under-the-hood\"", html);
+        Assert.Contains("Under the Hood", html);
+        Assert.Contains(".NET 10", html);
+        Assert.Contains("SQL Server", html);
+        Assert.Contains("Docker", html);
+    }
+
+    [Fact]
+    public async Task TechnicalDocs_RendersPlainEnglishOfferingsComparisonTableAndLowFrictionCta()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/Home/TechnicalDocs");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        string decoded = System.Text.RegularExpressions.Regex.Replace(
+            WebUtility.HtmlDecode(html),
+            @"\s+",
+            " ");
+        Assert.Contains("Onboarding new hires", decoded);
+        Assert.Contains("opening/closing checklists", decoded);
+        Assert.Contains("Repeatable customer", decoded);
+        Assert.Contains("Which One Do I Need?", decoded);
+        Assert.Contains(
+            "Not sure what you need? Tell me what's slowing you down and I'll point you to the right option.",
+            decoded);
+        Assert.Contains("/Contact?topic=docs", html);
+        Assert.Contains("SOP-HVAC-104", html);
+        Assert.Contains("QSG-SW-402", html);
+    }
+
+    [Fact]
+    public async Task ServicesTechnicalWritingAndDetails_RenderSeededPlainEnglishOfferings()
+    {
+        using TestWebApplicationFactory factory = new();
+        using (IServiceScope scope = factory.Services.CreateScope())
+        {
+            ApplicationDbContext db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Database.EnsureCreated();
+        }
+
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage listResponse = await client.GetAsync("/Services/TechnicalWriting");
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        string listHtml = await listResponse.Content.ReadAsStringAsync();
+        Assert.Contains("Step-by-Step Team Checklists &amp; Playbooks", listHtml);
+        Assert.Contains("Standard Operating Procedure (SOP)", listHtml);
+        Assert.Contains("/Services/ServiceDetails/1", listHtml);
+        Assert.Contains("/Contact?topic=docs", listHtml);
+
+        using HttpResponseMessage detailResponse = await client.GetAsync("/Services/ServiceDetails/1");
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        string detailHtml = await detailResponse.Content.ReadAsStringAsync();
+        Assert.Contains("Step-by-Step Team Checklists &amp; Playbooks", detailHtml);
+        Assert.Contains("SOP-HVAC-104", detailHtml);
+        Assert.Contains("SOP-MFG-208", detailHtml);
+    }
+
+    [Fact]
+    public async Task ServicesSamplePdf_ServesKnownKnowledgePdfAndRejectsTraversal()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage pdfResponse = await client.GetAsync(
+            "/Services/SamplePdf?file=SOP-HVAC-104_%20Commercial%20RTU%20Preventive%20Maintenance.pdf");
+        Assert.Equal(HttpStatusCode.OK, pdfResponse.StatusCode);
+        Assert.Equal("application/pdf", pdfResponse.Content.Headers.ContentType?.MediaType);
+
+        using HttpResponseMessage blockedResponse = await client.GetAsync(
+            "/Services/SamplePdf?file=../appsettings.json");
+        Assert.Equal(HttpStatusCode.NotFound, blockedResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Contact_WithDocsTopic_RendersPlainEnglishGuidanceAndStarterMessage()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/Contact?topic=docs");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Not sure which document fits?", html);
+        Assert.Contains("What&#x27;s slowing us down right now:", html);
+    }
 }

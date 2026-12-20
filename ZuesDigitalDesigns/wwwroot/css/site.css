@@ -278,6 +278,9 @@ body {
   border-radius: 6px;
   flex: 1 1 300px;
   border-top: 4px solid var(--electric-blue);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -290,6 +293,45 @@ body {
   color: inherit;
   text-align: left;
   text-decoration: none;
+}
+
+.service-card-link:hover .service-card-cta {
+  color: var(--burnt-orange);
+}
+
+.service-card-cta {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  color: var(--cyan-bright);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.home-cta-banner {
+  background-color: var(--navy-surface);
+  border: 1px solid rgba(19, 160, 234, 0.35);
+  border-top: 4px solid var(--burnt-orange);
+  border-radius: 8px;
+  padding: 2.5rem 2rem;
+  max-width: 900px;
+}
+
+.home-under-hood-note {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.home-under-hood-note a {
+  color: var(--cyan-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-under-hood-note a:hover,
+.home-under-hood-note a:focus-visible {
+  color: var(--burnt-orange);
+  text-decoration: underline;
 }
 
 .service-card-link:focus-visible {

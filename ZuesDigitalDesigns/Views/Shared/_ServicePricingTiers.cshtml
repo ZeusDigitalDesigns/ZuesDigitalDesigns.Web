@@ -1,0 +1,105 @@
+@using ZuesDigitalDesigns.Models
+
+<section id="pricing-tiers" class="container my-5 py-5 pricing-section" aria-labelledby="pricing-tiers-heading">
+    <div class="text-center mb-5">
+        <p class="doc-eyebrow text-uppercase mb-2">
+            Clear Options &amp; Starting Pricing
+        </p>
+        <h2 id="pricing-tiers-heading" class="section-title text-uppercase">
+            Web App Models &amp; Pricing
+        </h2>
+        <p class="lead text-light mx-auto mb-0" style="max-width: 820px;">
+            Whether you need a clean brochure website or a full customer portal,
+            start with the model that fits your business today.
+        </p>
+    </div>
+
+    <div class="pricing-grid">
+        @foreach (WebAppTier tier in ServicePricingCatalog.Tiers)
+        {
+            <article class="pricing-card @(tier.IsPopular ? "pricing-card--featured" : string.Empty)">
+                <div class="pricing-card-header">
+                    <span class="pricing-badge @(tier.IsPopular ? "pricing-badge--featured" : string.Empty)">
+                        @tier.ModelLabel
+                    </span>
+                    <h3 class="pricing-title">@tier.Name</h3>
+                    <p class="pricing-price">@tier.StartingPrice</p>
+                    <p class="pricing-turnaround">
+                        Typical turnaround: <strong>@tier.Turnaround</strong>
+                    </p>
+                </div>
+
+                <p class="pricing-best-for">
+                    <strong>Best for:</strong> @tier.BestFor
+                </p>
+
+                <div class="pricing-deliverables-block">
+                    <p class="pricing-deliverables-label">What&apos;s included:</p>
+                    <ul class="pricing-deliverables">
+                        @foreach (string item in tier.Deliverables)
+                        {
+                            <li>@item</li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="pricing-card-footer">
+                    <a asp-controller="Contact"
+                       asp-action="Index"
+                       asp-route-tier="@tier.Slug"
+                       class="btn @(tier.IsPopular ? "btn-brand-orange" : "btn-outline-steel") w-100 fw-bold py-2">
+                        @tier.CtaLabel
+                    </a>
+                </div>
+            </article>
+        }
+    </div>
+
+    <p class="pricing-note text-center mx-auto mt-4 mb-5">
+        Prices shown are starting estimates—not open-ended flat rates. Every
+        project receives a clear, written scope and timeline upfront based on
+        your exact pages, features, and integrations.
+    </p>
+
+    <div class="addons-block" aria-labelledby="pricing-addons-heading">
+        <div class="text-center mb-4">
+            <h3 id="pricing-addons-heading" class="h4 text-white text-uppercase mb-2">
+                Optional Add-Ons
+            </h3>
+            <p class="text-light mb-0">
+                Pair any website or web app tier with practical documentation or
+                hands-off hosting.
+            </p>
+        </div>
+
+        <div class="addons-grid">
+            @foreach (ServiceAddOn addOn in ServicePricingCatalog.AddOns)
+            {
+                <article class="addon-card">
+                    <div class="addon-card-top">
+                        <h4 class="addon-title">@addOn.Name</h4>
+                        <span class="addon-price">@addOn.StartingPrice</span>
+                    </div>
+                    <p class="addon-description">@addOn.Description</p>
+                    <div class="addon-actions">
+                        <a asp-controller="Contact"
+                           asp-action="Index"
+                           asp-route-addon="@addOn.Slug"
+                           class="addon-link">
+                            Add to quote request &rarr;
+                        </a>
+                        @if (!string.IsNullOrWhiteSpace(addOn.DetailsController) &&
+                             !string.IsNullOrWhiteSpace(addOn.DetailsAction))
+                        {
+                            <a asp-controller="@addOn.DetailsController"
+                               asp-action="@addOn.DetailsAction"
+                               class="doc-secondary-link">
+                                @(addOn.DetailsLabel ?? "Learn more") &rarr;
+                            </a>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>

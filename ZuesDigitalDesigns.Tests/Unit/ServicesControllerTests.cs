@@ -31,6 +31,16 @@ public class ServicesControllerTests
     }
 
     [Fact]
+    public void Index_ReturnsViewResult()
+    {
+        ServicesController controller = new(new FakeTechnicalWritingService([]));
+
+        IActionResult result = controller.Index();
+
+        Assert.IsType<ViewResult>(result);
+    }
+
+    [Fact]
     public async Task TechnicalWriting_PopulatesViewModelWithServicesAndFirstFeatured()
     {
         List<TechnicalWritingService> items =

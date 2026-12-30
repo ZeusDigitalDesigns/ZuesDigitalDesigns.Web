@@ -22,8 +22,49 @@ public class ContactController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index(string? topic = null)
+    public IActionResult Index(string? topic = null, string? tier = null, string? addon = null)
     {
+        WebAppTier? selectedTier = ServicePricingCatalog.FindTierBySlug(tier);
+        ServiceAddOn? selectedAddOn = ServicePricingCatalog.FindAddOnBySlug(addon);
+
+        if (selectedTier is not null || selectedAddOn is not null)
+        {
+            if (selectedTier is not null)
+            {
+                ViewData["SelectedTier"] = selectedTier;
+            }
+
+            if (selectedAddOn is not null)
+            {
+                ViewData["SelectedAddOn"] = selectedAddOn;
+            }
+
+            List<string> messageLines = [];
+            if (selectedTier is not null)
+            {
+                messageLines.Add(
+                    $"Selected Tier: {selectedTier.Name} ({selectedTier.StartingPrice}, typical turnaround {selectedTier.Turnaround})");
+            }
+
+            if (selectedAddOn is not null)
+            {
+                messageLines.Add(
+                    $"Optional Add-On: {selectedAddOn.Name} ({selectedAddOn.StartingPrice})");
+            }
+
+            messageLines.Add("About our business & project:");
+            messageLines.Add("- What we do: ");
+            messageLines.Add("- Must-have pages or features: ");
+            messageLines.Add("- Ideal timeline: ");
+
+            return View(new ContactInquiry
+            {
+                Name = string.Empty,
+                Email = string.Empty,
+                Message = string.Join("\n", messageLines)
+            });
+        }
+
         if (string.Equals(topic, "docs", StringComparison.OrdinalIgnoreCase))
         {
             ViewData["DocsCtaPrompt"] =

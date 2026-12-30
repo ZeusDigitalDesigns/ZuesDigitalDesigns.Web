@@ -1,9 +1,12 @@
 @model ZuesDigitalDesigns.Models.ContactInquiry
 @using Microsoft.Extensions.Configuration
+@using ZuesDigitalDesigns.Models
 @inject IConfiguration Configuration
 @{
     bool enableChat = Configuration.GetValue<bool>("Features:EnableChat");
     string? docsCtaPrompt = ViewData["DocsCtaPrompt"] as string;
+    WebAppTier? selectedTier = ViewData["SelectedTier"] as WebAppTier;
+    ServiceAddOn? selectedAddOn = ViewData["SelectedAddOn"] as ServiceAddOn;
 }
 
 <h1 class="text-brand-orange mb-4">Get a Quote</h1>
@@ -11,6 +14,39 @@
     Tell us whether you need custom software, operational documentation,
     SOPs, or a connected turnkey solution.
 </p>
+
+@if (selectedTier is not null || selectedAddOn is not null)
+{
+    <div class="selected-tier-banner mb-4" role="status">
+        <div>
+            @if (selectedTier is not null)
+            {
+                <p class="mb-1">
+                    <strong>Selected Tier:</strong> @selectedTier.Name
+                    <span class="selected-tier-meta">
+                        (@selectedTier.StartingPrice &middot; Typical turnaround: @selectedTier.Turnaround)
+                    </span>
+                </p>
+            }
+            @if (selectedAddOn is not null)
+            {
+                <p class="mb-1">
+                    <strong>Selected Add-On:</strong> @selectedAddOn.Name
+                    <span class="selected-tier-meta">(@selectedAddOn.StartingPrice)</span>
+                </p>
+            }
+            <p class="mb-0 text-light small">
+                We&apos;ve carried your selection into the message box below so you don&apos;t have to retype it.
+            </p>
+        </div>
+        <a asp-controller="Services"
+           asp-action="Index"
+           asp-fragment="pricing-tiers"
+           class="doc-secondary-link">
+            Compare tiers &rarr;
+        </a>
+    </div>
+}
 
 @if (!string.IsNullOrWhiteSpace(docsCtaPrompt))
 {

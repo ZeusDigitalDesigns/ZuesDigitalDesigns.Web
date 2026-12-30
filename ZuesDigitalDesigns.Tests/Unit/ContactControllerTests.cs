@@ -71,6 +71,53 @@ public class ContactControllerTests
         Assert.NotNull(view.ViewData["DocsCtaPrompt"]);
     }
 
+    [Theory]
+    [InlineData("starter", "Starter / Simple Site", "Starting at $1,200")]
+    [InlineData("business", "Business / Interactive Site", "Starting at $2,800")]
+    [InlineData("custom-portal", "Custom Web App / Portal", "Starting at $5,500")]
+    public void Index_WithKnownTier_CarriesTierIntoViewDataAndStarterMessage(
+        string tierSlug,
+        string expectedName,
+        string expectedPrice)
+    {
+        using ApplicationDbContext context = CreateContext();
+        ContactController controller = new(context, new RecordingEmailService(), NullLogger<ContactController>.Instance);
+
+        ViewResult view = Assert.IsType<ViewResult>(controller.Index(tier: tierSlug));
+        ContactInquiry model = Assert.IsType<ContactInquiry>(view.Model);
+        WebAppTier selectedTier = Assert.IsType<WebAppTier>(view.ViewData["SelectedTier"]);
+
+        Assert.Equal(expectedName, selectedTier.Name);
+        Assert.Contains(expectedName, model.Message);
+        Assert.Contains(expectedPrice, model.Message);
+    }
+
+    [Fact]
+    public void Index_WithKnownAddOn_CarriesAddOnIntoViewDataAndStarterMessage()
+    {
+        using ApplicationDbContext context = CreateContext();
+        ContactController controller = new(context, new RecordingEmailService(), NullLogger<ContactController>.Instance);
+
+        ViewResult view = Assert.IsType<ViewResult>(controller.Index(addon: "docs-sop-pack"));
+        ContactInquiry model = Assert.IsType<ContactInquiry>(view.Model);
+        ServiceAddOn selectedAddOn = Assert.IsType<ServiceAddOn>(view.ViewData["SelectedAddOn"]);
+
+        Assert.Equal("Documentation & SOP Starter Pack", selectedAddOn.Name);
+        Assert.Contains("Documentation & SOP Starter Pack", model.Message);
+        Assert.Contains("Starting at $450", model.Message);
+    }
+
+    [Fact]
+    public void Index_WithUnknownTier_ReturnsEmptyDefaultViewWithoutPrefill()
+    {
+        using ApplicationDbContext context = CreateContext();
+        ContactController controller = new(context, new RecordingEmailService(), NullLogger<ContactController>.Instance);
+
+        ViewResult view = Assert.IsType<ViewResult>(controller.Index(tier: "nonexistent-tier"));
+        Assert.Null(view.Model);
+        Assert.Null(view.ViewData["SelectedTier"]);
+    }
+
     [Fact]
     public async Task SubmitQuote_WithHoneypotPopulated_RedirectsWithoutSavingOrEmailing()
     {

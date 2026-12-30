@@ -67,4 +67,24 @@ public class ChatPromptServiceTests
         Assert.Contains("repeatable customer", docsPrompt, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("SOP-HVAC-104", docsPrompt);
     }
+
+    [Fact]
+    public void BuildSystemPrompt_WithProjectKnowledgeDir_IncludesServicePricingTiersAndAddOns()
+    {
+        string knowledgeDir = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..", "..",
+            "ZuesDigitalDesigns", "Knowledge"));
+
+        string scoperPrompt = ChatPromptService.BuildSystemPrompt("scoper", knowledgeDir);
+
+        Assert.Contains("Starter / Simple Site", scoperPrompt);
+        Assert.Contains("Business / Interactive Site", scoperPrompt);
+        Assert.Contains("Custom Web App / Portal", scoperPrompt);
+        Assert.Contains("Starting at $1,200", scoperPrompt);
+        Assert.Contains("Starting at $2,800", scoperPrompt);
+        Assert.Contains("Starting at $5,500", scoperPrompt);
+        Assert.Contains("Documentation & SOP Starter Pack", scoperPrompt);
+        Assert.Contains("Hosting, Backups & Maintenance", scoperPrompt);
+    }
 }

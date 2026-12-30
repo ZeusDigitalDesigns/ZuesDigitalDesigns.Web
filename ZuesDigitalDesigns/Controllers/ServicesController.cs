@@ -39,6 +39,12 @@ public class ServicesController : Controller
         _knowledgeDir = Path.Combine(rootPath, "Knowledge");
     }
 
+    [HttpGet]
+    public IActionResult Index()
+    {
+        return View();
+    }
+
     /// <summary>
     /// Handles GET requests for the technical writing services showcase by retrieving all available services,
     /// selecting the first service as the featured service, and returning the populated view model to the view.

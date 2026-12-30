@@ -280,4 +280,48 @@ public class PageRoutesIntegrationTests
         Assert.Contains("Not sure which document fits?", html);
         Assert.Contains("What&#x27;s slowing us down right now:", html);
     }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Services")]
+    public async Task HomeAndServices_RenderThreeWebAppTiersPricingAddOnsAndContactLinks(string route)
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync(route);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Starter / Simple Site", html);
+        Assert.Contains("Business / Interactive Site", html);
+        Assert.Contains("Custom Web App / Portal", html);
+        Assert.Contains("Starting at $1,200", html);
+        Assert.Contains("Starting at $2,800", html);
+        Assert.Contains("Starting at $5,500", html);
+        Assert.Contains("Documentation &amp; SOP Starter Pack", html);
+        Assert.Contains("Hosting, Backups &amp; Maintenance", html);
+        Assert.Contains("/Contact?tier=starter", html);
+        Assert.Contains("/Contact?tier=business", html);
+        Assert.Contains("/Contact?tier=custom-portal", html);
+        Assert.Contains("/Contact?addon=docs-sop-pack", html);
+        Assert.Contains("/Contact?addon=hosting-maintenance", html);
+    }
+
+    [Fact]
+    public async Task Contact_WithSelectedTier_RendersSelectionBannerAndCarriesTierIntoForm()
+    {
+        using TestWebApplicationFactory factory = new();
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage response = await client.GetAsync("/Contact?tier=business");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        string html = await response.Content.ReadAsStringAsync();
+        string decoded = WebUtility.HtmlDecode(html);
+        Assert.Contains("Selected Tier:", decoded);
+        Assert.Contains("Business / Interactive Site", decoded);
+        Assert.Contains("Starting at $2,800", decoded);
+        Assert.Contains("3–5 weeks", decoded);
+    }
 }

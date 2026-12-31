@@ -181,7 +181,7 @@ public class PageRoutesIntegrationTests
     }
 
     [Fact]
-    public async Task About_RendersUnderTheHoodTechStackSpecPlates()
+    public async Task About_RendersUnderTheHoodTechStackFlipCards()
     {
         using TestWebApplicationFactory factory = new();
         using HttpClient client = factory.CreateClient();
@@ -190,11 +190,28 @@ public class PageRoutesIntegrationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         string html = await response.Content.ReadAsStringAsync();
+        string decoded = System.Text.RegularExpressions.Regex.Replace(
+            WebUtility.HtmlDecode(html),
+            @"\s+",
+            " ");
         Assert.Contains("id=\"under-the-hood\"", html);
         Assert.Contains("Under the Hood", html);
-        Assert.Contains(".NET 10", html);
-        Assert.Contains("SQL Server", html);
-        Assert.Contains("Docker", html);
+        Assert.Contains("flip-card--tech", html);
+        Assert.Contains("aria-pressed=\"false\"", html);
+        Assert.Contains("tech-stack-flip.js", html);
+        Assert.Contains("What it does for you", decoded);
+        Assert.Contains("Hover or tap to flip", decoded);
+        Assert.Contains(".NET 10", decoded);
+        Assert.Contains("SQL Server", decoded);
+        Assert.Contains("Docker", decoded);
+        Assert.Contains("Powers reliable, custom business logic and backend workflows tailored to how your company operates.", decoded);
+        Assert.Contains("Runs fast, secure web apps and customer portals built to scale with your business.", decoded);
+        Assert.Contains("Keeps customer records, orders, and business data organized, searchable, and safely backed up.", decoded);
+        Assert.Contains("Automates repetitive office tasks, data cleanup, and reporting so your team saves hours every week.", decoded);
+        Assert.Contains("Makes buttons, forms, and interactive tools respond instantly without frustrating page reloads.", decoded);
+        Assert.Contains("Ensures your site looks sharp and works smoothly on phones, tablets, and desktop screens.", decoded);
+        Assert.Contains("Packages your app so it runs consistently everywhere—meaning fewer “it worked on my machine” surprises at launch.", decoded);
+        Assert.Contains("Tracks every code change safely so updates can be tested, reviewed, and rolled back anytime.", decoded);
     }
 
     [Fact]

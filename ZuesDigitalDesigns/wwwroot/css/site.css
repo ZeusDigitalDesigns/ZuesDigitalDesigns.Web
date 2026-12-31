@@ -918,6 +918,188 @@ body {
   background-color: #000000;
 }
 
+/* --- TECH STACK: RESPONSIVE 3D FLIP CARDS --- */
+
+.flip-card--tech {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  height: 100%;
+  min-height: 170px;
+  padding: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.flip-card--tech:focus-visible {
+  border-radius: 6px;
+  outline: 3px solid var(--cyan-bright);
+  outline-offset: 4px;
+}
+
+/* Override generic .flip-card:hover rule so touchscreens avoid sticky hover */
+.flip-card--tech:hover .flip-card-inner {
+  transform: none;
+}
+
+.flip-card--tech .flip-card-inner {
+  display: grid;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.flip-card--tech .flip-card-front,
+.flip-card--tech .flip-card-back {
+  border-radius: 4px;
+  flex-direction: column;
+  gap: 0.35rem;
+  grid-area: 1 / 1;
+  height: 100%;
+  padding: 1.4rem 1rem;
+  position: relative;
+  width: 100%;
+}
+
+.flip-card--tech .flip-card-front {
+  border: 2px solid rgba(19, 160, 234, 0.35);
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+  transform: translateZ(0);
+}
+
+.flip-card--tech .flip-card-front:hover {
+  transform: none;
+}
+
+.flip-card--tech .flip-card-back {
+  background-color: var(--navy-surface);
+  border: 2px solid var(--burnt-orange);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+  justify-content: center;
+  transform: rotateY(180deg) translateZ(0);
+}
+
+/* Hover flip only on devices with true hover and a fine pointer */
+@media (hover: hover) and (pointer: fine) {
+  .flip-card--tech:hover:not([data-dismissed="true"]) .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card--tech:hover:not([data-dismissed="true"]) .flip-card-front {
+    border-color: var(--electric-blue);
+  }
+}
+
+/* Keyboard focus and explicit tap/click/Enter/Space toggle */
+.flip-card--tech:focus-visible:not([data-dismissed="true"]) .flip-card-inner,
+.flip-card--tech.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.tech-flip-title {
+  color: var(--burnt-orange);
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tech-flip-subtitle {
+  color: var(--text-muted);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tech-flip-hint {
+  color: var(--cyan-bright);
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  opacity: 0.85;
+}
+
+.tech-flip-eyebrow {
+  color: var(--burnt-orange);
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tech-flip-copy {
+  color: var(--text-main);
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 575.98px) {
+  .flip-card--tech {
+    min-height: 155px;
+  }
+
+  .flip-card--tech .flip-card-front,
+  .flip-card--tech .flip-card-back {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* Reduced motion: instant visibility swap without 3D rotation */
+@media (prefers-reduced-motion: reduce) {
+  .flip-card--tech .flip-card-inner {
+    transform: none !important;
+    transition: none;
+  }
+
+  .flip-card--tech .flip-card-front,
+  .flip-card--tech .flip-card-back {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .flip-card--tech .flip-card-back {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .flip-card--tech:focus-visible:not([data-dismissed="true"]) .flip-card-front,
+  .flip-card--tech.is-flipped .flip-card-front {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .flip-card--tech:focus-visible:not([data-dismissed="true"]) .flip-card-back,
+  .flip-card--tech.is-flipped .flip-card-back {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .flip-card--tech:hover:not([data-dismissed="true"]) .flip-card-front {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .flip-card--tech:hover:not([data-dismissed="true"]) .flip-card-back {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+}
+
 /* --- ABOUT PAGE: FIXED BACKGROUND WATERMARK --- */
 .about-watermark {
   position: fixed;
